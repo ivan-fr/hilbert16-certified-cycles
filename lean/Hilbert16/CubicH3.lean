@@ -111,13 +111,13 @@ theorem cubic_h3_13_exact_degree_3 :
     unfold cubic13_P_slice
     refine le_trans (natDegree_add_le _ _) (max_le ?_ ?_)
     · exact le_trans (natDegree_C_mul_le _ _) (by rw [natDegree_X]; decide)
-    · exact le_trans (natDegree_C_mul_le _ _) (by rw [natDegree_X_pow]; decide)
+    · exact le_trans (natDegree_C_mul_le _ _) (by rw [natDegree_X_pow])
   have hQ_le : ∀ u v : ℝ, (cubic13_Q_slice u v).natDegree ≤ 3 := by
     intro u v
     unfold cubic13_Q_slice
     refine le_trans (natDegree_add_le _ _) (max_le ?_ ?_)
     · exact le_trans (natDegree_C_mul_le _ _) (by rw [natDegree_X]; decide)
-    · exact le_trans (natDegree_C_mul_le _ _) (by rw [natDegree_X_pow]; decide)
+    · exact le_trans (natDegree_C_mul_le _ _) (by rw [natDegree_X_pow])
   refine ⟨?_, ?_, hP_le, hQ_le, ?_, ?_⟩
   · intro u v t
     unfold cubic13_P_slice cubic13_P cubic13_P1 cubic13_P3
@@ -165,57 +165,65 @@ theorem cubic_h3_13_focus_linearization (s : ℝ) (hs : s = 1 ∨ s = -1) :
     HasDerivAt (fun y => cubic13_Q s y) 0 0 ∧
     (2 * cubic13_halfDelta) * 0 - (-1) * 1 = 1 ∧
     0 < (2 * cubic13_halfDelta) + 0 := by
-  have hs2 : s ^ 2 = 1 := by rcases hs with rfl | rfl <;> norm_num
   have hPx : HasDerivAt (fun x => cubic13_P x 0) (2 * cubic13_halfDelta) s := by
-    have hfun : (fun x => cubic13_P x 0) = (fun x => cubic13_halfDelta * (x ^ 3 - x)) := by
-      funext x
-      unfold cubic13_P cubic13_P1 cubic13_P3
-      ring
-    rw [hfun]
     have h1 := ((hasDerivAt_pow 3 s).sub (hasDerivAt_id s)).const_mul cubic13_halfDelta
-    convert h1 using 1
-    norm_num [hs2]
-    ring
+    have h2 : HasDerivAt (fun x => cubic13_P x 0)
+        (cubic13_halfDelta * (↑3 * s ^ (3 - 1) - 1)) s :=
+      h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
+        unfold cubic13_P cubic13_P1 cubic13_P3
+        simp only [Pi.sub_apply, id_eq]
+        ring)
+    have hval : cubic13_halfDelta * (↑3 * s ^ (3 - 1) - 1) = 2 * cubic13_halfDelta := by
+      rcases hs with rfl | rfl <;> (norm_num; ring)
+    rwa [hval] at h2
   have hPy : HasDerivAt (fun y => cubic13_P s y) (-1) 0 := by
-    have hfun : (fun y => cubic13_P s y) =
-        (fun y => cubic13_halfDelta * (s ^ 3 - s) +
-          (cubic13_c01 + cubic13_a21 * s ^ 2) * y +
-          cubic13_a12 * s * y ^ 2 + cubic13_a03 * y ^ 3) := by
-      funext y
-      unfold cubic13_P cubic13_P1 cubic13_P3
-      ring
-    rw [hfun]
     have h1 := (hasDerivAt_const (0 : ℝ) (cubic13_halfDelta * (s ^ 3 - s))).add
       ((hasDerivAt_id (0 : ℝ)).const_mul (cubic13_c01 + cubic13_a21 * s ^ 2))
     have h2 := (h1.add ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (cubic13_a12 * s))).add
       ((hasDerivAt_pow 3 (0 : ℝ)).const_mul cubic13_a03)
-    convert h2 using 1
-    norm_num [hs2]
-    linarith [cubic_h3_13_c01_add_a21]
+    have h3 : HasDerivAt (fun y => cubic13_P s y)
+        (0 + (cubic13_c01 + cubic13_a21 * s ^ 2) * 1 +
+          cubic13_a12 * s * (↑2 * (0 : ℝ) ^ (2 - 1)) +
+          cubic13_a03 * (↑3 * (0 : ℝ) ^ (3 - 1))) 0 :=
+      h2.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => by
+        unfold cubic13_P cubic13_P1 cubic13_P3
+        simp only [Pi.add_apply, id_eq]
+        ring)
+    have hval : 0 + (cubic13_c01 + cubic13_a21 * s ^ 2) * 1 +
+        cubic13_a12 * s * (↑2 * (0 : ℝ) ^ (2 - 1)) +
+        cubic13_a03 * (↑3 * (0 : ℝ) ^ (3 - 1)) = -1 := by
+      have hc := cubic_h3_13_c01_add_a21
+      rcases hs with rfl | rfl <;> (norm_num; linarith)
+    rwa [hval] at h3
   have hQx : HasDerivAt (fun x => cubic13_Q x 0) 1 s := by
-    have hfun : (fun x => cubic13_Q x 0) = (fun x => (1 / 2 : ℝ) * (x ^ 3 - x)) := by
-      funext x
-      unfold cubic13_Q cubic13_Q1 cubic13_Q3
-      ring
-    rw [hfun]
     have h1 := ((hasDerivAt_pow 3 s).sub (hasDerivAt_id s)).const_mul (1 / 2 : ℝ)
-    convert h1 using 1
-    norm_num [hs2]
+    have h2 : HasDerivAt (fun x => cubic13_Q x 0)
+        ((1 / 2 : ℝ) * (↑3 * s ^ (3 - 1) - 1)) s :=
+      h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
+        unfold cubic13_Q cubic13_Q1 cubic13_Q3
+        simp only [Pi.sub_apply, id_eq]
+        ring)
+    have hval : (1 / 2 : ℝ) * (↑3 * s ^ (3 - 1) - 1) = 1 := by
+      rcases hs with rfl | rfl <;> norm_num
+    rwa [hval] at h2
   have hQy : HasDerivAt (fun y => cubic13_Q s y) 0 0 := by
-    have hfun : (fun y => cubic13_Q s y) =
-        (fun y => (1 / 2 : ℝ) * (s ^ 3 - s) +
-          cubic13_b21 * (s ^ 2 - 1) * y +
-          cubic13_b12 * s * y ^ 2 + cubic13_b03 * y ^ 3) := by
-      funext y
-      unfold cubic13_Q cubic13_Q1 cubic13_Q3
-      ring
-    rw [hfun]
     have h1 := (hasDerivAt_const (0 : ℝ) ((1 / 2 : ℝ) * (s ^ 3 - s))).add
       ((hasDerivAt_id (0 : ℝ)).const_mul (cubic13_b21 * (s ^ 2 - 1)))
     have h2 := (h1.add ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (cubic13_b12 * s))).add
       ((hasDerivAt_pow 3 (0 : ℝ)).const_mul cubic13_b03)
-    convert h2 using 1
-    norm_num [hs2]
+    have h3 : HasDerivAt (fun y => cubic13_Q s y)
+        (0 + cubic13_b21 * (s ^ 2 - 1) * 1 +
+          cubic13_b12 * s * (↑2 * (0 : ℝ) ^ (2 - 1)) +
+          cubic13_b03 * (↑3 * (0 : ℝ) ^ (3 - 1))) 0 :=
+      h2.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => by
+        unfold cubic13_Q cubic13_Q1 cubic13_Q3
+        simp only [Pi.add_apply, id_eq]
+        ring)
+    have hval : 0 + cubic13_b21 * (s ^ 2 - 1) * 1 +
+        cubic13_b12 * s * (↑2 * (0 : ℝ) ^ (2 - 1)) +
+        cubic13_b03 * (↑3 * (0 : ℝ) ^ (3 - 1)) = 0 := by
+      rcases hs with rfl | rfl <;> norm_num
+    rwa [hval] at h3
   exact ⟨hPx, hPy, hQx, hQy, by ring, by linarith [cubic13_halfDelta_pos]⟩
 
 /-- **Globally Positive Time-Rescaling Equivalence (`D(x, y) = 1 + x^2 + y^2`).**
@@ -242,11 +250,13 @@ theorem time_rescaling_inv_one_add_sq_equiv
   refine ⟨hD_ge, ?_, ?_, ?_⟩
   · intro u v
     simp [div_eq_zero_iff, hD_ne u v]
-  · have hcx := hx.comp t hs
-    convert hcx using 1
-    exact (div_mul_cancel₀ _ (hD_ne (x (s t)) (y (s t)))).symm
-  · have hcy := hy.comp t hs
-    convert hcy using 1
-    exact (div_mul_cancel₀ _ (hD_ne (x (s t)) (y (s t)))).symm
+  · have hcx : HasDerivAt (fun τ => x (s τ))
+        (P (x (s t)) (y (s t)) / (1 + (x (s t)) ^ 2 + (y (s t)) ^ 2) *
+          (1 + (x (s t)) ^ 2 + (y (s t)) ^ 2)) t := hx.comp t hs
+    rwa [div_mul_cancel₀ _ (hD_ne (x (s t)) (y (s t)))] at hcx
+  · have hcy : HasDerivAt (fun τ => y (s τ))
+        (Q (x (s t)) (y (s t)) / (1 + (x (s t)) ^ 2 + (y (s t)) ^ 2) *
+          (1 + (x (s t)) ^ 2 + (y (s t)) ^ 2)) t := hy.comp t hs
+    rwa [div_mul_cancel₀ _ (hD_ne (x (s t)) (y (s t)))] at hcy
 
 end Hilbert16
