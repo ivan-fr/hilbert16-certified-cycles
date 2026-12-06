@@ -43,7 +43,7 @@ lemma natDegree_eq_of_coeff_top {p : Polynomial ℝ} {n : ℕ}
 
 def kukles7P (_x y : ℝ) : ℝ := y
 
-def kukles7Q (x y : ℝ) : ℝ :=
+noncomputable def kukles7Q (x y : ℝ) : ℝ :=
   -x - (936655603 / 10000000000000 : ℝ) * y
   - (2767565631 / 1250000000 : ℝ) * x ^ 2
   + (2298201247 / 2000000000 : ℝ) * x * y
@@ -77,12 +77,12 @@ theorem kukles_cubic_7_unique_equilibrium (x y : ℝ) :
 
 /-! ### 2. Classical Lienard `L(6) >= 4` and `L(7) >= 5` -/
 
-def lienard6F (x : ℝ) : ℝ :=
+noncomputable def lienard6F (x : ℝ) : ℝ :=
   -(319 / 5000000 : ℝ) * x + (978573 / 100000 : ℝ) * x ^ 2
   + (1261 / 50000 : ℝ) * x ^ 3 - (115191 / 10000 : ℝ) * x ^ 4
   - (299 / 6250 : ℝ) * x ^ 5 + (380951 / 100000 : ℝ) * x ^ 6
 
-def lienard7F (x : ℝ) : ℝ :=
+noncomputable def lienard7F (x : ℝ) : ℝ :=
   -(35211 / 20000000000 : ℝ) * x + (823737501 / 100000000 : ℝ) * x ^ 2
   + (146301 / 12500000 : ℝ) * x ^ 3 - (867118073 / 100000000 : ℝ) * x ^ 4
   - (13 / 500 : ℝ) * x ^ 5 + (26178257 / 10000000 : ℝ) * x ^ 6

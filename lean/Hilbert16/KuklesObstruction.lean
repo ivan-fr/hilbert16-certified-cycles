@@ -249,7 +249,8 @@ theorem kukles_reversible_integrating_factor (a a3 a6 x y : ℝ) :
       have h4 : HasDerivAt (fun s : ℝ => (0 : ℝ) * s ^ 3) 0 y := by
         simpa using (hasDerivAt_const y (0 : ℝ))
       convert ((h1.add h2).add h3).add h4 using 1
-      ring
+      · ext s; simp [kuklesQ]
+      · ring
     exact hQ.const_mul (kuklesRevMu a3 a6 x)
   · ring
 
@@ -315,7 +316,8 @@ theorem kukles_darboux_integrating_factor (a b2 x y : ℝ)
         hsub.pow 2
       exact hsq.const_mul (1 - a ^ 2)
     convert (h1.add h2).sub h3 using 1
-    ring
+    · ext t; simp [kuklesDarbouxM]
+    · dsimp only [Mx]; ring
   have hMy : HasDerivAt (fun s => kuklesDarbouxM a b2 x s) My y := by
     have h1 : HasDerivAt (fun s : ℝ => s ^ 2) (2 * y ^ (2 - 1)) y := hasDerivAt_pow 2 y
     have h2 : HasDerivAt (fun s : ℝ => (1 - a ^ 2) * b2 * (x - a) * s)
@@ -323,7 +325,8 @@ theorem kukles_darboux_integrating_factor (a b2 x y : ℝ)
       (hasDerivAt_id' y).const_mul ((1 - a ^ 2) * b2 * (x - a))
     have h3 : HasDerivAt (fun _ : ℝ => (1 - a ^ 2) * (x - a) ^ 2) 0 y := hasDerivAt_const y _
     convert (h1.add h2).sub h3 using 1
-    ring
+    · ext s; simp [kuklesDarbouxM]
+    · dsimp only [My]; ring
   have hPx : HasDerivAt (fun t => kuklesP t y) 0 x := hasDerivAt_const x y
   have hQy : HasDerivAt (fun s => kuklesQ a a3 a6 b2 0 x s) Qy y := by
     have h1 : HasDerivAt (fun _ : ℝ => -(x + 1) * (x - a) * (x - 1)) 0 y := hasDerivAt_const y _
@@ -334,7 +337,8 @@ theorem kukles_darboux_integrating_factor (a b2 x y : ℝ)
     have h4 : HasDerivAt (fun s : ℝ => (0 : ℝ) * s ^ 3) 0 y := by
       simpa using (hasDerivAt_const y (0 : ℝ))
     convert ((h1.add h2).add h3).add h4 using 1
-    unfold kuklesDiv; ring
+    · ext s; simp [kuklesQ]
+    · dsimp only [Qy, kuklesDiv]; ring
   have hd1 := hPx.div hMx hM
   have hd2 := hQy.div hMy hM
   refine ⟨(0 * M - P * Mx) / M ^ 2, (Qy * M - Q * My) / M ^ 2, hd1, hd2, ?_⟩
