@@ -44,3 +44,11 @@ import Hilbert16
 #print axioms Hilbert16.gen_lienard_wr_10_3_equilibria
 #print axioms Hilbert16.gen_lienard_wr_12_3_exact_degrees
 #print axioms Hilbert16.gen_lienard_wr_12_3_equilibria
+
+-- Part 6: Exact 13-Cycle Planar Cubic System (`cubic_h3_13`, H(3) >= 13) & Time-Rescaling
+#print axioms Hilbert16.cubic_h3_13_c01_add_a21
+#print axioms Hilbert16.cubic_h3_13_exact_degree_3
+#print axioms Hilbert16.cubic_h3_13_z2_equivariant
+#print axioms Hilbert16.cubic_h3_13_equilibria
+#print axioms Hilbert16.cubic_h3_13_focus_linearization
+#print axioms Hilbert16.time_rescaling_inv_one_add_sq_equiv

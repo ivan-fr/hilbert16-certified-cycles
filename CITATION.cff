@@ -2,10 +2,11 @@ cff-version: 1.2.0
 message: "If you use these certified polynomial vector fields, Lean 4 proofs, or standalone verifier, please cite this work."
 title: "Explicit Finite-Amplitude Certified Limit Cycles for Hilbert's 16th and Smale's 13th Problems"
 authors:
-  - family-names: Besevic
-    given-names: Ivan
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
 date-released: 2026-12-06
-version: 2.1.0
+version: 2.2.0
 license: MIT
 repository-code: "https://github.com/ivan-fr/hilbert16-certified-cycles"
 keywords:

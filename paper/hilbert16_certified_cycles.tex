@@ -35,27 +35,27 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{\textbf{Explicit Finite-Amplitude Certified Limit Cycles for Hilbert's 16th and Smale's 13th Problems}\\[4pt]
-\large An Improved Generalized Li\'enard Bound at Degree $(10,3)$, Exact-Rational Witnesses, Standalone Interval Certificates, and a Lean~4 Symbolic Obstruction Theorem}
+\large An Explicit 13-Cycle Planar Cubic System ($H(3) \ge 13$), an Improved Generalized Li\'enard Bound $H_{\mathrm{fg}}(10,3) \ge 13$, Standalone Interval Certificates, and Lean~4 Symbolic Theorems}
 
 \author{Ivan Besevic\\
 \small Independent Researcher\\
 \small \texttt{https://github.com/ivan-fr/hilbert16-certified-cycles}}
 
-\date{December 6, 2026 (Version 2.1)}
+\date{December 6, 2026 (Version 2.2)}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Lower bounds for the Hilbert number $H(n)$ and the classical and generalized Li\'enard numbers are almost universally established by asymptotic bifurcation arguments (small-amplitude Hopf/Lyapunov expansions, $\eps \to 0$ Abelian integrals, or slow-fast canard transitions) that prove existence for sufficiently small parameters without exhibiting a concrete polynomial vector field at finite amplitude. In this work, we construct and rigorously certify \textbf{twelve explicit exact-rational planar polynomial vector fields} supporting a total of \textbf{109 hyperbolic, minimal-period, strictly pairwise disjoint finite-amplitude limit cycles} across four benchmark families:
+Lower bounds for the Hilbert number $H(n)$ and the classical and generalized Li\'enard numbers are almost universally established by asymptotic bifurcation arguments (small-amplitude Hopf/Lyapunov expansions, $\eps \to 0$ Abelian integrals, or slow-fast canard transitions) that prove existence for sufficiently small parameters without exhibiting a concrete polynomial vector field at finite amplitude. In this work, we construct and rigorously certify \textbf{thirteen explicit exact-rational planar polynomial vector fields} supporting a total of \textbf{122 hyperbolic, minimal-period, strictly pairwise disjoint finite-amplitude limit cycles} across four benchmark families:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-\item \textbf{Generalized Li\'enard systems with cubic restoring force ($\deg g = 3$):} perturbing the non-Hamiltonian Darboux-reversible center $\dot{x} = y$, $\dot{y} = -x(x^2-1)(1 - \alpha y)$ (which admits the exact invariant line $y = 1/\alpha$) by symmetric even damping $\eps \sum_{j=0}^k b_{2j} x^{2j} y$, we construct exact dyadic rational polynomials achieving \textbf{13/13} limit cycles for $\deg(f,g) = (10,3)$ ($H(11,3) \ge 13$), \textbf{10/10} for $\deg(f,g) = (8,3)$ ($H(9,3) \ge 10$), and \textbf{15/15} for $\deg(f,g) = (12,3)$ ($H(13,3) \ge 15$). At $\deg(f,g) = (10,3)$, our explicit witness \textbf{strictly improves by $+1$} upon the standing asymptotic lower bound $12$ of Xiong~(2024, $H_{\mathrm{fg}}(n,3) \ge n + \lfloor n/4\rfloor$) and Wei--Zhang--Zhang~(2021), and by $+3$ upon Han--Yang--Li~(2023) and Yang--Han--Romanovski~(2010); at $(8,3)$ and $(12,3)$, our witnesses match Xiong~(2024) at finite amplitude while improving upon Wei--Zhang--Zhang~(2021) and Han--Yang--Li~(2023) by $+1$. We also certify compact rational witnesses for $H(7,5) \ge 9$, $H(7,3) \ge 8$, and $H(6,3) \ge 6$ exceeding Huzak--De Maesschalck~(2014) by $+3$, $+3$, and $+1$.
+\item \textbf{General planar cubic systems $H(3)$:} an explicit exact dyadic-rational $\Z_2$-symmetric planar cubic vector field (\texttt{cubic\_h3\_13}) exhibiting \textbf{13/13} certified finite-amplitude limit cycles in the $1 \subset (6 \cup 6)$ configuration (6 nested alternating cycles around each symmetric focus $(\pm 1,0)$ down to $|\rho - 1| \approx 8.705 \times 10^{-29}$, plus 1 large outer unstable cycle certified on the exact Pythagorean section $60x + 11y = 0$), providing the \textbf{first explicit finite-amplitude exact-rational cubic system matching the standing asymptotic world record $H(3) \ge 13$} of Li--Liu--Yang~(2009) and Yang--Han--Li--Yu~(2010). We also certify three complementary cubic witnesses with \textbf{11/11} cycles (9-term sparse Type-1), \textbf{11/11} cycles (asymmetric 20-parameter Type-2), and \textbf{10/10} cycles (pure second-order Melnikov $C_4$-anti-invariant perturbation with $M_1 \equiv 0$).
+\item \textbf{Generalized Li\'enard systems $\dot{x} = y$, $\dot{y} = -g(x) - f(x)y$ with $\deg g = 3$:} using strictly the $H_{\mathrm{fg}}(\deg f, \deg g)$ convention and perturbing the non-Hamiltonian Darboux-reversible center $\dot{x} = y$, $\dot{y} = -x(x^2-1)(1 - \alpha y)$ (which admits the exact invariant line $y = 1/\alpha$) by symmetric even damping $\eps \sum_{j=0}^k b_{2j} x^{2j} y$, we construct exact dyadic-rational polynomials achieving \textbf{13/13} limit cycles for $H_{\mathrm{fg}}(10,3) \ge 13$, \textbf{10/10} for $H_{\mathrm{fg}}(8,3) \ge 10$, and \textbf{15/15} for $H_{\mathrm{fg}}(12,3) \ge 15$. At $\deg(f,g) = (10,3)$, our explicit witness \textbf{strictly improves by $+1$} upon the standing asymptotic lower bound $12$ of Xiong~(2024, \emph{JDE} 380: $H_{\mathrm{fg}}(m,3) \ge m + \lfloor m/4\rfloor$) and Wei--Zhang--Zhang~(2021, \emph{JDE} 300), and by $+3$ upon Yang--Han--Romanovski~(2010); at $(8,3)$ and $(12,3)$, our witnesses explicitly realize Xiong~(2024) at finite amplitude while improving upon Wei--Zhang--Zhang~(2021) by $+1$. We also certify three compact low-degree exact-rational witnesses for $H_{\mathrm{fg}}(6,5) \ge 9$, $H_{\mathrm{fg}}(6,3) \ge 8$, and $H_{\mathrm{fg}}(5,3) \ge 6$.
 \item \textbf{Canonical planar cubic Kukles systems:} an explicit exact-rational system with unique equilibrium $(0,0)$ and \textbf{7/7} macroscopic $O(1)$ limit cycles, matching Sadovskii~(2003) at finite amplitude; alongside an \textbf{exact algebraic obstruction theorem} (formalized in Lean~4.36.0) proving that no non-center simultaneous two-focus weak focus of order $\ge 2$ exists in planar cubic Kukles systems, because every real solution of $L_0 = L_1 = L_2 = 0$ at both foci lies either on the time-reversible branch or on a Darboux two-center branch with exact rational quadratic inverse integrating factor $M(x,y) = y^2 + (1-a^2)b_2(x-a)y - (1-a^2)(x-a)^2$.
 \item \textbf{Classical Li\'enard systems (Smale's 13th problem):} explicit exact-rational polynomials of degrees $6$ and $7$ with \textbf{4/4} and \textbf{5/5} macroscopic limit cycles ($L(6) \ge 4$, $L(7) \ge 5$), constructed via non-Hamiltonian time-reversible Melnikov perturbations that completely bypass exponentially narrow slow-fast canard windows.
-\item \textbf{General planar cubic systems $H(3)$:} three explicit exact-rational cubic witnesses with \textbf{11/11} cycles (classic 5-center Type-1 with only 9 rational terms), \textbf{11/11} cycles (a new asymmetric 20-parameter Type-2 configuration doubling both compound eyes), and \textbf{10/10} cycles arising from a pure second-order Melnikov ($M_2$) $C_4$-anti-invariant perturbation with $M_1 \equiv 0$.
 \end{enumerate}
-Verification is cleanly split into two reproducible layers: a \textbf{pure-kernel Lean~4.36.0 formalization} (35 theorems audited strictly on standard axioms, zero \texttt{sorry}/\texttt{native\_decide}) certifying all symbolic obstruction, integrability, invariant-line, symmetry, degree, equilibrium, and Krawczyk--Banach theorems; and a \textbf{standalone read-only pure-Python \texttt{mpmath.iv} verifier} (36 to 48 decimal digits / $\approx 119$ to $159$ bits, outward-rounded Taylor--Lohner QR multi-shooting) independently certifying all 109/109 limit cycles directly from exact rational inputs.
+Verification is cleanly split into two reproducible layers: a \textbf{pure-kernel Lean~4.36.0 formalization} (41 theorems across 6 modules audited strictly on standard axioms, zero \texttt{sorry}/\texttt{native\_decide}) certifying all symbolic obstruction, integrability, invariant-line, symmetry, degree, equilibrium, linearization, global time-rescaling, and Krawczyk--Banach theorems; and a \textbf{standalone read-only pure-Python \texttt{mpmath.iv} verifier} (36 to 80 decimal digits / $\approx 119$ to $266$ bits, outward-rounded Taylor--Lohner QR multi-shooting) independently certifying all 122/122 limit cycles directly from exact rational inputs.
 \end{abstract}
 
 \tableofcontents
@@ -72,70 +72,74 @@ while Smale's 13th problem~\cite{Smale1998} highlights the classical Li\'enard s
 \end{equation}
 whose maximal limit-cycle count is denoted $L(n)$; see Ilyashenko~\cite{Ilyashenko2002} for a centennial survey and Christopher--Lloyd~\cite{ChristopherLloyd1995} and Prohens--Torregrosa~\cite{ProhensTorregrosa2019} for asymptotic lower-bound constructions.
 
-In the low-degree regime, the best known asymptotic lower bounds include $H(2) \ge 4$, $H(3) \ge 13$ (Li--Liu--Yang~\cite{LiLiuYang2009}, Yang--Han--Li--Yu~\cite{YangHanLiYu2010}), $7$ limit cycles in canonical planar cubic Kukles systems (Sadovskii~\cite{Sadovskii2003}), $L(n) \ge n-2$ for $n \ge 6$ in classical Li\'enard systems (De Maesschalck--Dumortier~\cite{DeMaesschalckDumortier2011} for $\lfloor(n-1)/2\rfloor + 2$ and De Maesschalck--Huzak~\cite{DeMaesschalckHuzak2015} for $n - 2$), and multi-annulus bounds for generalized Li\'enard systems (Christopher--Lynch~\cite{ChristopherLynch1999}, Yang--Han--Romanovski~\cite{YangHanRomanovski2010}, Han--Romanovski~\cite{HanRomanovski2013}, Huzak--De Maesschalck~\cite{HuzakDeMaesschalck2014}, Xiong--Han~\cite{XiongHan2014}, Wei--Zhang--Zhang~\cite{WeiZhangZhang2021}, Han--Yang--Li~\cite{HanYangLi2023}, Xiong~\cite{Xiong2024}, and Chen--Dai--Kaloshin--Li~\cite{ChenDaiKaloshinLi2026}). However, almost all of these results are \emph{asymptotic}: they prove that limit cycles bifurcate for some unspecified, often exponentially small perturbation parameter $\eps > 0$ (for instance, slow-fast canard windows of width $e^{-c/\eps}$ in~\cite{DeMaesschalckDumortier2011,DeMaesschalckHuzak2015}, or tiny nested Lyapunov perturbations in~\cite{Sadovskii2003}). Turning asymptotic existence proofs into \emph{concrete, exact-rational, finite-amplitude} polynomial vector fields whose limit cycles can be independently certified by rigorous interval arithmetic~\cite{Tucker2002} is a distinct and delicate problem.
+In the low-degree regime, the best known asymptotic lower bounds include $H(2) \ge 4$, $H(3) \ge 13$ (Li--Liu--Yang~\cite{LiLiuYang2009}, Yang--Han--Li--Yu~\cite{YangHanLiYu2010}), $7$ limit cycles in canonical planar cubic Kukles systems (Sadovskii~\cite{Sadovskii2003}), $L(n) \ge n-2$ for $n \ge 6$ in classical Li\'enard systems (De Maesschalck--Dumortier~\cite{DeMaesschalckDumortier2011} for $\lfloor(n-1)/2\rfloor + 2$ and De Maesschalck--Huzak~\cite{DeMaesschalckHuzak2015} for $n - 2$), and multi-annulus bounds for generalized Li\'enard systems (Christopher--Lynch~\cite{ChristopherLynch1999}, Yang--Han--Romanovski~\cite{YangHanRomanovski2010}, Han--Romanovski~\cite{HanRomanovski2013}, Xiong--Han~\cite{XiongHan2014}, Wei--Zhang--Zhang~\cite{WeiZhangZhang2021}, Xiong~\cite{Xiong2024}, and Chen--Dai--Kaloshin--Li~\cite{ChenDaiKaloshinLi2026}). However, almost all of these results are \emph{asymptotic}: they prove that limit cycles bifurcate for some unspecified, often exponentially small perturbation parameter $\eps > 0$ (for instance, slow-fast canard windows of width $e^{-c/\eps}$ in~\cite{DeMaesschalckDumortier2011,DeMaesschalckHuzak2015}, tiny nested Lyapunov perturbations in~\cite{Sadovskii2003}, or sequential high-order Lyapunov/Melnikov perturbations in~\cite{LiLiuYang2009,YangHanLiYu2010}). Turning asymptotic existence proofs into \emph{concrete, exact-rational, finite-amplitude} polynomial vector fields whose limit cycles can be independently certified by rigorous interval arithmetic~\cite{Tucker2002} is a distinct and delicate problem.
 
-\subsection{Contributions and Honest Positioning}
+\subsection{Conventions, Contributions, and Honest Positioning}
 
-Our contributions are fourfold, and we state the exact scope and conventions clearly:
-\begin{itemize}[leftmargin=1.6em]
-\item \textbf{Improved lower bound at $\deg(f,g) = (10,3)$ and explicit finite-amplitude realizations for $\deg g = 3$.} Two degree conventions coexist for generalized Li\'enard systems
+To eliminate any ambiguity between degree conventions for generalized Li\'enard systems
 \begin{equation}\label{eq:gen-lienard}
-  \dot{x} = y - F(x), \quad \dot{y} = -g(x)
+  \dot{x} = y, \quad \dot{y} = -g(x) - f(x)\,y
   \qquad \Longleftrightarrow \qquad
-  \dot{x} = y, \quad \dot{y} = -g(x) - f(x)\,y \quad (f = F').
+  \dot{x} = y - F(x), \quad \dot{y} = -g(x) \quad (F' = f),
 \end{equation}
-Throughout this paper we explicitly report \emph{both} $(\deg f, \deg g)$ (written $H_{\mathrm{fg}}(m,n)$ with $m = \deg f$) and $(\deg F, \deg g) = (m+1, n)$ (written $H(m+1,n)$). Using symmetric even perturbations around the non-Hamiltonian Darboux-reversible center $\dot{y} = -x(x^2-1)(1 - \alpha y)$, we obtain concrete exact dyadic rational vector fields certifying:
+we note once that in integrated Li\'enard form $\deg F = \deg f + 1$, and throughout all tables and lower-bound claims we use \textbf{strictly} the notation $H_{\mathrm{fg}}(m, n)$ with $m = \deg f$ and $n = \deg g$. Our contributions are fivefold:
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{Explicit finite-amplitude exact-rational 13-cycle planar cubic system ($H(3) \ge 13$).} Our witness \texttt{cubic\_h3\_13} is an explicit $\Z_2$-symmetric cubic vector field with exact dyadic-rational coefficients possessing \textbf{13/13} rigorously certified hyperbolic, minimal-period, pairwise disjoint limit cycles in the $1 \subset (6 \cup 6)$ configuration, explicitly matching the standing asymptotic world record $H(3) \ge 13$ of Li--Liu--Yang~\cite{LiLiuYang2009} and Yang--Han--Li--Yu~\cite{YangHanLiYu2010} at finite amplitude.
+\item \textbf{Improved generalized Li\'enard lower bound at $\deg(f,g) = (10,3)$ and explicit $\deg g = 3$ realizations.} Perturbing the non-Hamiltonian Darboux-reversible center $\dot{y} = -x(x^2-1)(1 - \alpha y)$ by symmetric even damping yields exact dyadic-rational vector fields certifying:
   \begin{itemize}[leftmargin=1.4em]
-  \item $H_{\mathrm{fg}}(10,3) = H(11,3) \ge \mathbf{13}$ ($L=5, R=5, O=3$), \textbf{strictly improving by $+1$} upon the standing asymptotic bound $12$ of Xiong~\cite{Xiong2024} ($m + \lfloor m/4\rfloor$) and Wei--Zhang--Zhang~\cite{WeiZhangZhang2021}, and by $+3$ upon Han--Yang--Li~\cite{HanYangLi2023} and Yang--Han--Romanovski~\cite{YangHanRomanovski2010};
-  \item $H_{\mathrm{fg}}(8,3) = H(9,3) \ge \mathbf{10}$ ($L=4, R=4, O=2$), explicitly realizing Xiong's asymptotic bound $10$~\cite{Xiong2024} at finite amplitude and improving by $+1$ upon~\cite{WeiZhangZhang2021,HanYangLi2023,YangHanRomanovski2010};
-  \item $H_{\mathrm{fg}}(12,3) = H(13,3) \ge \mathbf{15}$ ($L=6, R=6, O=3$), explicitly realizing Xiong's asymptotic bound $15$~\cite{Xiong2024} at finite amplitude and improving by $+1$ upon~\cite{WeiZhangZhang2021,HanYangLi2023} and by $+4$ upon~\cite{YangHanRomanovski2010}.
+  \item $H_{\mathrm{fg}}(10,3) \ge \mathbf{13}$ ($L=5, R=5, O=3$), \textbf{strictly improving by $+1$} upon the standing asymptotic bound $12$ of Xiong~\cite{Xiong2024} ($m + \lfloor m/4\rfloor$) and Wei--Zhang--Zhang~\cite{WeiZhangZhang2021}, and by $+3$ upon Yang--Han--Romanovski~\cite{YangHanRomanovski2010};
+  \item $H_{\mathrm{fg}}(8,3) \ge \mathbf{10}$ ($L=4, R=4, O=2$), explicitly realizing Xiong's asymptotic bound $10$~\cite{Xiong2024} at finite amplitude and improving by $+1$ upon~\cite{WeiZhangZhang2021,YangHanRomanovski2010};
+  \item $H_{\mathrm{fg}}(12,3) \ge \mathbf{15}$ ($L=6, R=6, O=3$), explicitly realizing Xiong's asymptotic bound $15$~\cite{Xiong2024} at finite amplitude and improving by $+1$ upon~\cite{WeiZhangZhang2021} and by $+4$ upon~\cite{YangHanRomanovski2010}.
   \end{itemize}
-\item \textbf{Concrete finite-amplitude certification (109/109 cycles across 12 systems).} Every polynomial in Table~\ref{tab:master} has \emph{exact rational coefficients}, and all 109 hyperbolic, minimal-period, strictly pairwise disjoint limit cycles are independently certified by a standalone read-only pure-Python \texttt{mpmath.iv} verifier (36 to 48 decimal digits, outward-rounded Taylor--Lohner QR multi-shooting + Krawczyk--Banach contraction + Liouville Floquet enclosures).
+\item \textbf{Concrete finite-amplitude certification (122/122 cycles across 13 systems).} Every polynomial in Table~\ref{tab:master} has \emph{exact rational coefficients}, and all 122 hyperbolic, minimal-period, strictly pairwise disjoint limit cycles are independently certified by a standalone read-only pure-Python \texttt{mpmath.iv} verifier (36 to 80 decimal digits, outward-rounded Taylor--Lohner QR multi-shooting + Krawczyk--Banach contraction + step-by-step Liouville Floquet enclosures).
 \item \textbf{Original symbolic obstruction theorem in Lean~4.36.0.} We prove algebraically (and machine-check in Lean~4.36.0) that a general two-focus planar cubic Kukles system cannot possess a non-center simultaneous weak focus of order $\ge 2$ at both foci: every real solution of $L_0 = L_1 = L_2 = 0$ at both foci is forced onto either the time-reversible two-center branch or an exact Darboux two-center branch admitting a rational quadratic inverse integrating factor.
-\item \textbf{Clear verification boundary.} We do \emph{not} claim a Lean~4 formalization of the ODE interval integrator itself, nor do we claim to surpass the asymptotic cubic bound $H(3) \ge 13$~\cite{LiLiuYang2009,YangHanLiYu2010} or quintic-restoring bounds for $\deg g = 5$. Rather, Lean~4.36.0 verifies all 35 symbolic algebraic, differential-calculus, invariant-line, degree, equilibrium, symmetry, and Krawczyk--Banach contraction theorems, while the standalone \texttt{mpmath.iv} verifier independently certifies all 109 concrete limit cycles directly from \texttt{verifier/witnesses.json}.
+\item \textbf{Clear verification boundary.} We do \emph{not} claim a Lean~4 formalization of the ODE interval integrator itself, nor do we claim to surpass $H(3) \ge 13$~\cite{LiLiuYang2009,YangHanLiYu2010} or quintic-restoring bounds for $\deg g = 5$~\cite{XiongHan2014}. Rather, Lean~4.36.0 verifies all 41 symbolic algebraic, differential-calculus, invariant-line, degree, equilibrium, symmetry, linearization, global time-rescaling, and Krawczyk--Banach contraction theorems, while the standalone \texttt{mpmath.iv} verifier independently certifies all 122 concrete limit cycles directly from \texttt{verifier/witnesses.json}.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Master summary of all 12 exact-rational polynomial vector fields and 109 rigorously certified hyperbolic limit cycles (independently verified in standalone \texttt{mpmath.iv}, 36--48 dps).}
+\caption{Master summary of all 13 exact-rational polynomial vector fields and 122 rigorously certified hyperbolic limit cycles (independently verified in standalone \texttt{mpmath.iv}, 36--80 dps).}
 \label{tab:master}
 \scriptsize
-\setlength{\tabcolsep}{2.0pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lllcrr@{}}
 \toprule
 System ID & Family & Exact Degrees & Cycles & Max $q$ & Max $r$ \\
 \midrule
-\texttt{gen\_lienard\_wr\_10\_3} & \textbf{Gen.\ Li\'enard (NEW BOUND)} & $\deg(f,g)=(10,3)$ / $H(11,3)$ & \textbf{13/13} & $1.04\times 10^{-2}$ & $4.05\times 10^{-14}$ \\
-\texttt{gen\_lienard\_wr\_8\_3} & Gen.\ Li\'enard (Explicit) & $\deg(f,g)=(8,3)$ / $H(9,3)$ & \textbf{10/10} & $2.73\times 10^{-3}$ & $1.22\times 10^{-13}$ \\
-\texttt{gen\_lienard\_wr\_12\_3} & Gen.\ Li\'enard (Explicit) & $\deg(f,g)=(12,3)$ / $H(13,3)$ & \textbf{15/15} & $7.33\times 10^{-1}$ & $8.57\times 10^{-14}$ \\
+\texttt{cubic\_h3\_13} & \textbf{Planar cubic $H(3)$ (Explicit Record)} & $\deg(P,Q)=(3,3)$ & \textbf{13/13} & $1.86\times 10^{-2}$ & $5.12\times 10^{-12}$ \\
+\texttt{gen\_lienard\_wr\_10\_3} & \textbf{Gen.\ Li\'enard (NEW BOUND)} & $H_{\mathrm{fg}}(10,3)$ & \textbf{13/13} & $1.04\times 10^{-2}$ & $4.05\times 10^{-14}$ \\
+\texttt{gen\_lienard\_wr\_8\_3} & Gen.\ Li\'enard (Explicit) & $H_{\mathrm{fg}}(8,3)$ & \textbf{10/10} & $2.73\times 10^{-3}$ & $1.22\times 10^{-13}$ \\
+\texttt{gen\_lienard\_wr\_12\_3} & Gen.\ Li\'enard (Explicit) & $H_{\mathrm{fg}}(12,3)$ & \textbf{15/15} & $7.33\times 10^{-1}$ & $8.57\times 10^{-14}$ \\
 \midrule
 \texttt{kukles\_cubic\_7} & Canonical cubic Kukles & $\deg Q = 3$ & 7/7 & $4.76\times 10^{-2}$ & $1.69\times 10^{-14}$ \\
 \texttt{lienard\_deg6\_4} & Classical Li\'enard & $\deg F = 6$ ($L(6)$) & 4/4 & $3.40\times 10^{-5}$ & $1.22\times 10^{-14}$ \\
 \texttt{lienard\_deg7\_5} & Classical Li\'enard & $\deg F = 7$ ($L(7)$) & 5/5 & $9.05\times 10^{-4}$ & $1.30\times 10^{-14}$ \\
-\texttt{gen\_lienard\_h7\_5} & Generalized Li\'enard & $\deg(f,g)=(6,5)$ / $H(7,5)$ & 9/9 & $2.51\times 10^{-2}$ & $3.18\times 10^{-13}$ \\
-\texttt{gen\_lienard\_h7\_3} & Generalized Li\'enard & $\deg(f,g)=(6,3)$ / $H(7,3)$ & 8/8 & $4.20\times 10^{-5}$ & $1.58\times 10^{-14}$ \\
-\texttt{gen\_lienard\_h6\_3} & Generalized Li\'enard & $\deg(f,g)=(5,3)$ / $H(6,3)$ & 6/6 & $3.16\times 10^{-5}$ & $2.03\times 10^{-14}$ \\
+\texttt{gen\_lienard\_h7\_5} & Generalized Li\'enard (Compact) & $H_{\mathrm{fg}}(6,5)$ & 9/9 & $2.51\times 10^{-2}$ & $3.18\times 10^{-13}$ \\
+\texttt{gen\_lienard\_h7\_3} & Generalized Li\'enard (Compact) & $H_{\mathrm{fg}}(6,3)$ & 8/8 & $4.20\times 10^{-5}$ & $1.58\times 10^{-14}$ \\
+\texttt{gen\_lienard\_h6\_3} & Generalized Li\'enard (Compact) & $H_{\mathrm{fg}}(5,3)$ & 6/6 & $3.16\times 10^{-5}$ & $2.03\times 10^{-14}$ \\
 \texttt{cubic\_h3\_type1\_11} & Planar cubic $H(3)$ (Type-1) & $\deg(P,Q)=(3,3)$ & 11/11 & $2.25\times 10^{-4}$ & $3.89\times 10^{-14}$ \\
 \texttt{cubic\_h3\_type2\_11} & Planar cubic $H(3)$ (Type-2) & $\deg(P,Q)=(3,3)$ & 11/11 & $9.72\times 10^{-4}$ & $1.92\times 10^{-13}$ \\
 \texttt{cubic\_h3\_m2\_c4\_10} & Planar cubic $H(3)$ (Pure $M_2$) & $\deg(P,Q)=(3,3)$ & 10/10 & $8.77\times 10^{-2}$ & $1.27\times 10^{-13}$ \\
 \midrule
-\textbf{Total} & \textbf{4 Classical Families} & --- & \textbf{109/109} & $< 0.74$ & $< 3.2\times 10^{-13}$ \\
+\textbf{Total} & \textbf{4 Classical Families} & --- & \textbf{122/122} & $< 0.74$ & $< 5.2\times 10^{-12}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Certification Methodology and Krawczyk--Banach Framework}
 
-Every limit cycle in Table~\ref{tab:master} is certified by a uniform, completely self-contained multi-shooting Krawczyk--Banach proof executed in outward-rounded arbitrary-precision interval arithmetic (\texttt{mpmath.iv}, 36 to 48 decimal digits).
+Every limit cycle in Table~\ref{tab:master} is certified by a uniform, completely self-contained multi-shooting Krawczyk--Banach proof executed in outward-rounded arbitrary-precision interval arithmetic (\texttt{mpmath.iv}, 36 to 80 decimal digits).
 
 \subsection{Multi-Shooting Periodic Boundary Value Problem}
 
-For a planar polynomial vector field $V(x,y) = (P(x,y), Q(x,y))$ with exact rational coefficients, we introduce $M \ge 8$ shooting nodes $z_0, \dots, z_{M-1} \in \R^2$ and the unknown period $T > 0$, collected into $u = (z_0, \dots, z_{M-1}, T) \in \R^{2M+1}$. Fix a transverse Poincar\'e section $\Sigma = \{z \in \R^2 : n \cdot (z - p_0) = 0\}$ with exact rational normal $n \in \Q^2$ and anchor $p_0 \in \Q^2$, and let $\Phi(\tau; z)$ denote the time-$\tau$ flow of $\dot{z} = V(z)$. Define $F : \R^{2M+1} \to \R^{2M+1}$ by
+For a planar polynomial vector field $V(x,y) = (P(x,y), Q(x,y))$ with exact rational coefficients, we introduce $M \ge 2$ shooting nodes $z_0, \dots, z_{M-1} \in \R^2$ and the unknown period $T > 0$, collected into $u = (z_0, \dots, z_{M-1}, T) \in \R^{2M+1}$. Fix a transverse Poincar\'e section $\Sigma = \{z \in \R^2 : n \cdot (z - p_0) = 0\}$ with exact rational normal $n \in \Q^2$ and anchor $p_0 \in \Q^2$, and let $\Phi(\tau; z)$ denote the time-$\tau$ flow of $\dot{z} = V(z)$. Define $F : \R^{2M+1} \to \R^{2M+1}$ by
 \begin{equation}\label{eq:multishoot}
   F_k(u) = \Phi(T/M; z_k) - z_{k+1 \bmod M} \quad (0 \le k < M), \qquad
   F_M(u) = n \cdot (z_0 - p_0).
 \end{equation}
 Any zero $u^* = (z_0^*, \dots, z_{M-1}^*, T^*)$ of $F$ with $T^* > 0$ defines a $T^*$-periodic orbit $\gamma(t) = \Phi(t; z_0^*)$ passing through $\Sigma$ at $t=0$.
+
+For cycles that undergo extreme radial excursions (specifically the \texttt{Outer} cycle of \texttt{cubic\_h3\_13}, which reaches $r \approx 2.68 \times 10^6$), we apply the globally strictly positive smooth time reparameterization $ds/dt = D(x,y) := 1 + x^2 + y^2 \ge 1 > 0$, certifying the equivalent vector field $W(x,y) = V(x,y) / (1 + x^2 + y^2)$. Because $D \ge 1$ everywhere on $\R^2$, $W$ has the exact same equilibria, the exact same oriented orbit curves in $\R^2$, and the exact same Poincar\'e return map $\Pi : \Sigma \to \Sigma$ (hence the exact same characteristic Floquet multiplier $\rho = \Pi'(z_0^*) = \det D_z \Phi_W(S^*; z_0^*)$); the equivalence of equilibria and trajectories is machine-checked in Lean~4.36.0 as \nolinkurl{time_rescaling_inv_one_add_sq_equiv}.
 
 \subsection{Pure-Kernel Krawczyk--Banach Theorem}
 
@@ -156,13 +160,80 @@ Then there exists a \textbf{unique} $u^* \in B$ such that $F(u^*) = 0$, and both
 
 Inside \nolinkurl{verifier/verify_hilbert16.py}, each segment $\Phi(T/M; z_k)$ and its $2\times 2$ variational matrix $V_k = D_z\Phi(T/M; z_k)$ are enclosed over the entire box $B = \bar{B}_\infty(u_0, r)$ via:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-\item \textbf{Exact dyadic time stepping} ($\sum_j \Delta \tau_j = 1$ exactly in binary arithmetic) with order-$p$ Taylor jets ($p \in \{14, 16, 18, 20\}$), Picard--Lindel\"of a priori state and variational enclosures, and exact Lagrange remainder terms;
-\item \textbf{2D QR centered-form (Lohner) wrapping control} to prevent interval blow-up over long orbits near separatrices, invariant lines, or canard transitions;
-\item \textbf{Liouville Floquet multiplier enclosure:} since one Floquet multiplier of any autonomous planar periodic orbit equals $1$, the nontrivial characteristic multiplier $\rho$ satisfies $\rho = \det(D_z\Phi(T^*; z_0^*)) = \prod_{k=0}^{M-1} \det(V_k)$. Whenever $[\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$ satisfies $\rho_{\mathrm{hi}} < 1$ (resp.\ $\rho_{\mathrm{lo}} > 1$), the cycle is strictly \emph{hyperbolic asymptotically stable} (resp.\ \emph{hyperbolic unstable});
-\item \textbf{Minimal-period transversality and tube-box disjointness:} the union of rigorous state tube boxes covering $\gamma([0, T^*])$ is checked to cross $\Sigma$ with strictly signed transverse velocity $n \cdot V(z) \neq 0$ only within a single contiguous crossing block around $t = 0$, and every pair of distinct certified cycles $(\gamma_i, \gamma_j)$ of the same system is proved strictly disjoint by verifying disjoint minimal-period intervals or pairwise disjoint tube-box covers in $\R^2$.
+\item \textbf{Exact dyadic time stepping} ($\sum_j \Delta \tau_j = 1$ exactly in binary arithmetic over $2^{40}$ ticks) with high-order Taylor jets ($p \in [10, 38]$), Picard--Lindel\"of a priori state and variational enclosures, and exact Lagrange remainder terms;
+\item \textbf{2D QR centered-form (Lohner) wrapping control} to prevent interval blow-up over long orbits near separatrices, invariant lines, weak foci, or large radial excursions;
+\item \textbf{Step-by-step Liouville Floquet multiplier enclosure:} since one Floquet multiplier of any autonomous planar periodic orbit equals $1$, the nontrivial characteristic multiplier $\rho$ satisfies $\rho = \det(D_z\Phi(T^*; z_0^*)) = \prod_{k,j} \det(A_{k,j})$ accumulated across single-step variational matrices $A_{k,j}$, eliminating condition-number loss. Whenever $[\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$ satisfies $\rho_{\mathrm{hi}} < 1$ (resp.\ $\rho_{\mathrm{lo}} > 1$), the cycle is strictly \emph{hyperbolic asymptotically stable} (resp.\ \emph{hyperbolic unstable});
+\item \textbf{Minimal-period transversality and tube-box disjointness:} the union of rigorous state tube boxes covering $\gamma([0, T^*])$ is checked to cross $\Sigma$ with strictly signed transverse velocity $n \cdot V(z) \neq 0$ only within a single contiguous crossing block around $t = 0$, and every pair of distinct certified cycles $(\gamma_i, \gamma_j)$ of the same system is proved strictly disjoint by verifying disjoint minimal-period intervals (under identical time parameterization) or pairwise disjoint tube-box covers in $\R^2$.
 \end{enumerate}
 
-\section{Generalized Li\'enard Systems: Improved Bound at $(10,3)$ and Explicit $\deg g = 3$ Realizations}
+\section{Explicit 13-Cycle Planar Cubic System ($H(3) \ge 13$)}
+
+The standing asymptotic lower bound for general planar cubic vector fields is $H(3) \ge 13$, established by Li--Liu--Yang~\cite{LiLiuYang2009} and Yang--Han--Li--Yu~\cite{YangHanLiYu2010} via nested weak-focus and global Melnikov perturbations around $\Z_2$-symmetric cubic centers. No concrete, finite-amplitude, exact-rational cubic polynomial vector field with 13 independently certified limit cycles had previously been published.
+
+\subsection{Exact Dyadic-Rational 13-Cycle Cubic Witness (\texttt{cubic\_h3\_13})}
+
+We construct the $\Z_2$-symmetric exact dyadic-rational cubic vector field
+\begin{align}
+  P(x,y) &= \tfrac{\delta}{2}(x^3 - x) + c_{01} y + a_{21} x^2 y + a_{12} x y^2 + a_{03} y^3, \label{eq:cubic13P}\\
+  Q(x,y) &= \tfrac{1}{2}(x^3 - x) + b_{21}(x^2 y - y) + b_{12} x y^2 + b_{03} y^3, \label{eq:cubic13Q}
+\end{align}
+with exact dyadic-rational parameters ($b_{21} = 51/64$, $\delta/2 = 3344794411569047 / 2^{148} \approx 9.37411 \times 10^{-30}$):
+{\footnotesize
+\begin{align*}
+  c_{01} &= \frac{7309062691711534993523377572549068247680336120182841751914332544127}{2^{223}}, \\
+  a_{21} &= -\frac{20789036025286854890856885116058883584498908331453127992466137668735}{2^{223}}, \\
+  a_{12} &= -\frac{74446880483177410766039448514476190719236405710814889395935881629}{2^{220}}, \\
+  a_{03} &= -\frac{96419527729403877369502994713759712347647976634176038019515713989}{2^{219}}, \\
+  b_{12} &= -\frac{675087470645921195496479062062235718134069740840809211618005654893}{2^{218}}, \\
+  b_{03} &= -\frac{83833898829834597487056691522818339918979071186963060533896275189}{2^{217}}.
+\end{align*}
+}
+All exact structural properties of~\eqref{eq:cubic13P}--\eqref{eq:cubic13Q} are formally machine-checked in \nolinkurl{lean/Hilbert16/CubicH3.lean}:
+
+\begin{theorem}[Exact Algebraic Structure of \texttt{cubic\_h3\_13}; Lean~4.36.0]\label{thm:cubic13-alg}
+For system~\eqref{eq:cubic13P}--\eqref{eq:cubic13Q}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+\item \emph{(\nolinkurl{cubic_h3_13_exact_degree_3})} Every ray slice $t \mapsto P(tu, tv)$ and $t \mapsto Q(tu, tv)$ has polynomial degree $\le 3$, and both $P$ and $Q$ attain exact degree $3$.
+\item \emph{(\nolinkurl{cubic_h3_13_z2_equivariant})} The vector field is strictly $\Z_2$-equivariant: $P(-x,-y) = -P(x,y)$ and $Q(-x,-y) = -Q(x,y)$.
+\item \emph{(\nolinkurl{cubic_h3_13_equilibria}, \nolinkurl{cubic_h3_13_c01_add_a21}, \nolinkurl{cubic_h3_13_focus_linearization})} The points $(0,0)$, $(+1,0)$, and $(-1,0)$ are exact equilibria; $c_{01} + a_{21} = -1$ holds identically; and the exact linearization at both symmetric foci $(\pm 1,0)$ is
+\[
+  DF(\pm 1, 0) = \begin{pmatrix} \delta & -1 \\ 1 & 0 \end{pmatrix}, \qquad \det DF(\pm 1, 0) = 1, \quad \operatorname{tr} DF(\pm 1, 0) = \delta > 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Rigorous Standalone Certification of All 13/13 Cycles}
+
+Because the innermost cycles \texttt{R1} and \texttt{L1} have Floquet separation $|\rho - 1| \approx 8.705 \times 10^{-29}$, certification requires outward-rounded arbitrary precision (`68`--`80` decimal digits / `226`--`266` bits) in \texttt{mpmath.iv}. The twelve inner cycles (\texttt{R1}--\texttt{R6} and \texttt{L1}--\texttt{L6}) are certified on the exact horizontal Poincar\'e section $y = 0$, while the large outer cycle (\texttt{Outer}, which reaches $r \approx 2.68 \times 10^6$ in physical time $T \approx 0.2223821$) is certified on the exact Pythagorean section $60x + 11y = 0$ (ray $(-11/61, 60/61)$ with $11^2 + 60^2 = 61^2$) under the globally positive time rescaling $D(x,y) = 1 + x^2 + y^2 \ge 1$ (rescaled period $S \approx 81.0817312$). All 13 cycles and all $\binom{13}{2} = 78$ pairwise disjointness relations pass in standalone \texttt{mpmath.iv} (Table~\ref{tab:cubic13}; minimum pairwise orbit separation $\approx 1.391 \times 10^{-3}$ between \texttt{R1}/\texttt{R2} and \texttt{L1}/\texttt{L2}).
+
+\begin{table}[htbp]
+\centering
+\caption{All 13 certified hyperbolic, minimal-period, pairwise disjoint limit cycles of \texttt{cubic\_h3\_13} ($H(3) \ge 13$, configuration $1 \subset (6 \cup 6)$, standalone \texttt{mpmath.iv}, 36--80 dps). For \texttt{Outer}, $S$ denotes the rescaled period under $D(x,y)=1+x^2+y^2$ (physical period $T \approx 0.2223821$).}
+\label{tab:cubic13}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccrcrr@{}}
+\toprule
+Label & Focus & Section $(x_0, y_0)$ & $T$ (or $S$) & $\rho - 1$ (\texttt{mpmath.iv}) & St. & $q$ & Box $r$ \\
+\midrule
+\texttt{R1} & $(+1,0)$ & $(+1.001202288, 0)$ & $6.2831836$ & $[-8.705\times 10^{-29},\, -8.705\times 10^{-29}]$ & S & $5.56\times 10^{-9}$ & $2.16\times 10^{-39}$ \\
+\texttt{L1} & $(-1,0)$ & $(-1.001202288, 0)$ & $6.2831836$ & $[-8.705\times 10^{-29},\, -8.705\times 10^{-29}]$ & S & $5.56\times 10^{-9}$ & $2.16\times 10^{-39}$ \\
+\texttt{R2} & $(+1,0)$ & $(+1.002610759, 0)$ & $6.2831772$ & $[+3.158\times 10^{-28},\, +3.158\times 10^{-28}]$ & U & $5.57\times 10^{-9}$ & $7.79\times 10^{-39}$ \\
+\texttt{L2} & $(-1,0)$ & $(-1.002610759, 0)$ & $6.2831772$ & $[+3.158\times 10^{-28},\, +3.158\times 10^{-28}]$ & U & $5.57\times 10^{-9}$ & $7.79\times 10^{-39}$ \\
+\texttt{R3} & $(+1,0)$ & $(+1.005547177, 0)$ & $6.2831492$ & $[-5.886\times 10^{-27},\, -5.886\times 10^{-27}]$ & S & $5.59\times 10^{-9}$ & $1.43\times 10^{-37}$ \\
+\texttt{L3} & $(-1,0)$ & $(-1.005547177, 0)$ & $6.2831492$ & $[-5.886\times 10^{-27},\, -5.886\times 10^{-27}]$ & S & $5.59\times 10^{-9}$ & $1.43\times 10^{-37}$ \\
+\texttt{R4} & $(+1,0)$ & $(+1.011699369, 0)$ & $6.2830279$ & $[+4.771\times 10^{-25},\, +4.771\times 10^{-25}]$ & U & $5.53\times 10^{-9}$ & $1.13\times 10^{-35}$ \\
+\texttt{L4} & $(-1,0)$ & $(-1.011699369, 0)$ & $6.2830279$ & $[+4.771\times 10^{-25},\, +4.771\times 10^{-25}]$ & U & $5.53\times 10^{-9}$ & $1.13\times 10^{-35}$ \\
+\texttt{R5} & $(+1,0)$ & $(+1.023853099, 0)$ & $6.2825552$ & $[-1.360\times 10^{-22},\, -1.360\times 10^{-22}]$ & S & $5.65\times 10^{-9}$ & $3.03\times 10^{-33}$ \\
+\texttt{L5} & $(-1,0)$ & $(-1.023853099, 0)$ & $6.2825552$ & $[-1.360\times 10^{-22},\, -1.360\times 10^{-22}]$ & S & $5.65\times 10^{-9}$ & $3.03\times 10^{-33}$ \\
+\texttt{R6} & $(+1,0)$ & $(+1.060520073, 0)$ & $6.2795543$ & $[+1.191\times 10^{-18},\, +1.191\times 10^{-18}]$ & U & $5.84\times 10^{-9}$ & $2.24\times 10^{-29}$ \\
+\texttt{L6} & $(-1,0)$ & $(-1.060520073, 0)$ & $6.2795543$ & $[+1.191\times 10^{-18},\, +1.191\times 10^{-18}]$ & U & $5.84\times 10^{-9}$ & $2.24\times 10^{-29}$ \\
+\texttt{Outer} & Outer & $(-1.003915975, +5.475905320)$ & $81.0817312$ & $[+8.226\times 10^{-1},\, +8.226\times 10^{-1}]$ & U & $1.86\times 10^{-2}$ & $5.12\times 10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Generalized Li\'enard Systems: Improved Bound $H_{\mathrm{fg}}(10,3) \ge 13$ and Explicit $\deg g = 3$ Realizations}
 
 \subsection{Non-Hamiltonian Darboux-Reversible Center Mechanism}
 
@@ -170,12 +241,12 @@ Consider the perturbed generalized Li\'enard family
 \begin{equation}\label{eq:rev-gen-lienard}
   \dot{x} = y, \qquad \dot{y} = -g(x)(1 - \alpha y) + \eps\,b(x)\,y.
 \end{equation}
-This system enjoys four structural properties, all machine-checked in \nolinkurl{lean/Hilbert16/ReversibleLienard.lean}:
+This system enjoys three structural properties, all machine-checked in \nolinkurl{lean/Hilbert16/ReversibleLienard.lean}:
 
 \begin{theorem}[Darboux-Reversible Li\'enard Equivalence, Invariant Line, and First Integral; Lean~4]\label{thm:rev-lienard}
 \emph{(Formalized as \nolinkurl{gen_lienard_normal_form_equiv}, \nolinkurl{gen_lienard_reversible_first_integral}, \nolinkurl{gen_lienard_darboux_invariant_line}, and \nolinkurl{gen_lienard_odd_g_time_reversible}.)}
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-\item For any polynomials $g, b \in \R[x]$ and $\alpha, \eps \in \R$, system~\eqref{eq:rev-gen-lienard} coincides identically with the standard generalized Li\'enard system $\dot{x} = y$, $\dot{y} = -g(x) - f(x)\,y$ where $f(x) = -(\alpha g(x) + \eps b(x))$, and $\deg f \le \max(\deg g, \deg b)$. Whenever $\deg g \le \deg b$, the non-Hamiltonian factor $(1 - \alpha y)$ introduces \textbf{zero degree penalty} in both $(\deg f, \deg g)$ and $(\deg F, \deg g)$.
+\item For any polynomials $g, b \in \R[x]$ and $\alpha, \eps \in \R$, system~\eqref{eq:rev-gen-lienard} coincides identically with the standard generalized Li\'enard system $\dot{x} = y$, $\dot{y} = -g(x) - f(x)\,y$ where $f(x) = -(\alpha g(x) + \eps b(x))$, and $\deg f \le \max(\deg g, \deg b)$. Whenever $\deg g \le \deg b$, the non-Hamiltonian factor $(1 - \alpha y)$ introduces \textbf{zero degree penalty} in $(\deg f, \deg g)$.
 \item For $\eps = 0$ and $\alpha \neq 0$, the horizontal line $y = 1/\alpha$ is an \textbf{exact invariant line}, $\mu(y) = (1 - \alpha y)^{-1}$ is an exact integrating factor, and
 \[
   H(x,y) = G(x) - \frac{y}{\alpha} - \frac{1}{\alpha^2}\log(1 - \alpha y) \qquad (G' = g)
@@ -196,7 +267,7 @@ For $m = 2k$, this mechanism produces $2k + \lfloor (k+1)/2 \rfloor$ limit cycle
 
 Every witness below uses \textbf{exact dyadic rationals} ($k/2^p$), their exact polynomial degrees and equilibrium sets $\{(-1,0),(0,0),(1,0)\}$ are machine-checked in \nolinkurl{lean/Hilbert16/WitnessModels.lean}, and all 38 limit cycles are certified independently in standalone \texttt{mpmath.iv} (38, 42, and 48 decimal digits):
 
-\paragraph{1. New Lower Bound $H_{\mathrm{fg}}(10,3) = H(11,3) \ge 13$ (\texttt{gen\_lienard\_wr\_10\_3}, 13/13 cycles, $+1$ over~\cite{Xiong2024,WeiZhangZhang2021}):}
+\paragraph{1. New Lower Bound $H_{\mathrm{fg}}(10,3) \ge 13$ (\texttt{gen\_lienard\_wr\_10\_3}, 13/13 cycles, $+1$ over~\cite{Xiong2024,WeiZhangZhang2021}):}
 \begin{align*}
   \alpha &= \frac{5}{8}, \qquad \eps = \frac{1}{2^{14}}, \\
   b_{10,3}(x) &= \frac{1}{2^{30}}\Bigl(-17792731 - 486771008 x^2 + 105950735 x^4 \\
@@ -204,41 +275,41 @@ Every witness below uses \textbf{exact dyadic rationals} ($k/2^p$), their exact 
 \end{align*}
 Certified distribution: $L = 5$, $R = 5$, $O = 3$ (alternating \texttt{S-U-S-U-S} in $L$ and $R$, \texttt{U-S-U} in $O$), $\max q = 1.04\times 10^{-2}$, $\max r = 4.05\times 10^{-14}$.
 
-\paragraph{2. Explicit Realization $H_{\mathrm{fg}}(8,3) = H(9,3) \ge 10$ (\texttt{gen\_lienard\_wr\_8\_3}, 10/10 cycles, matches~\cite{Xiong2024}, $+1$ over~\cite{WeiZhangZhang2021,HanYangLi2023}):}
+\paragraph{2. Explicit Realization $H_{\mathrm{fg}}(8,3) \ge 10$ (\texttt{gen\_lienard\_wr\_8\_3}, 10/10 cycles, matches~\cite{Xiong2024}, $+1$ over~\cite{WeiZhangZhang2021,YangHanRomanovski2010}):}
 \[
   \alpha = \frac{9}{4}, \quad \eps = \frac{1}{2^{12}}, \quad
   b_{8,3}(x) = \frac{-567453 - 11356774 x^2 + 11906162 x^4 + 2291423 x^6 - 2273619 x^8}{2^{24}}.
 \]
 Certified distribution: $L = 4$, $R = 4$, $O = 2$ (alternating \texttt{U-S-U-S} in $L$ and $R$, \texttt{U-S} in $O$), $\max q = 2.73\times 10^{-3}$, $\max r = 1.22\times 10^{-13}$.
 
-\paragraph{3. Explicit Realization $H_{\mathrm{fg}}(12,3) = H(13,3) \ge 15$ (\texttt{gen\_lienard\_wr\_12\_3}, 15/15 cycles, matches~\cite{Xiong2024}, $+1$ over~\cite{WeiZhangZhang2021,HanYangLi2023}):}
+\paragraph{3. Explicit Realization $H_{\mathrm{fg}}(12,3) \ge 15$ (\texttt{gen\_lienard\_wr\_12\_3}, 15/15 cycles, matches~\cite{Xiong2024}, $+1$ over~\cite{WeiZhangZhang2021}):}
 \begin{align*}
   \alpha &= \frac{3}{2}, \qquad \eps = \frac{1}{2^{16}}, \\
   b_{12,3}(x) &= \frac{1}{2^{36}}\Bigl(-215883740 - 12304762813 x^2 - 21783429901 x^4 + 59218085639 x^6 \\
               &\qquad\quad - 24095206876 x^8 - 2494945816 x^{10} + 1676142967 x^{12}\Bigr).
 \end{align*}
-Certified distribution: $L = 6$, $R = 6$, $O = 3$ (Table~\ref{tab:wr123}). Note that cycles \#1 ($L$) and \#7 ($R$) have Floquet multiplier separation $\rho - 1 \approx +4.92\times 10^{-13}$, far too delicate for IEEE-754 \texttt{f64} interval arithmetic, yet cleanly separated from $1$ by our 48-digit \texttt{mpmath.iv} verifier ($\rho - 1 \in [+4.721\times 10^{-13}, +5.119\times 10^{-13}]$ and $[+4.703\times 10^{-13}, +5.137\times 10^{-13}]$).
+Certified distribution: $L = 6$, $R = 6$, $O = 3$ (Table~\ref{tab:wr123}). Note that cycles \#1 ($L$) and \#7 ($R$) have Floquet multiplier separation $\rho - 1 \approx +4.92\times 10^{-13}$, cleanly separated from $1$ by our 48-digit \texttt{mpmath.iv} verifier ($\rho - 1 \in [+4.721\times 10^{-13}, +5.119\times 10^{-13}]$ and $[+4.703\times 10^{-13}, +5.137\times 10^{-13}]$).
 
 \begin{table}[htbp]
 \centering
-\caption{Comparison of our explicit certified $\deg g = 3$ generalized Li\'enard systems against standing asymptotic literature bounds (in the $m = \deg f$ convention, with $\deg F = m+1$ also listed).}
+\caption{Apples-to-apples comparison of our explicit certified $\deg g = 3$ generalized Li\'enard systems $\dot{x}=y$, $\dot{y}=-g(x)-f(x)y$ against standing asymptotic literature bounds in the strict $H_{\mathrm{fg}}(m,3)$ convention ($m = \deg f$).}
 \label{tab:wr-compare}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}ccrrrrrrl@{}}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}crrrrrl@{}}
 \toprule
-$(\deg f, \deg g)$ & $(\deg F, \deg g)$ & CL~\cite{ChristopherLynch1999} & YHR~\cite{YangHanRomanovski2010} & WZZ~\cite{WeiZhangZhang2021} & HYL~\cite{HanYangLi2023} & Xiong~\cite{Xiong2024} & \textbf{This Work} & Status \\
+$H_{\mathrm{fg}}(\deg f, \deg g)$ & CL~\cite{ChristopherLynch1999} & YHR~\cite{YangHanRomanovski2010} & WZZ~\cite{WeiZhangZhang2021} & Xiong~\cite{Xiong2024} & \textbf{This Work} & Status \\
 \midrule
-$(8, 3)$ & $(9, 3)$ & 6 & 9 & 9 & 9 & 10 & \textbf{10} & Matches~\cite{Xiong2024} (explicit) \\
-$(10, 3)$ & $(11, 3)$ & 8 & 10 & 12 & 10 & 12 & \textbf{13} & \textbf{New bound ($+1$)} \\
-$(12, 3)$ & $(13, 3)$ & 10 & 11 & 14 & 14 & 15 & \textbf{15} & Matches~\cite{Xiong2024} (explicit) \\
+$H_{\mathrm{fg}}(8, 3)$ & 6 & 9 & 9 & 10 & \textbf{10} & Matches~\cite{Xiong2024} (explicit) \\
+$H_{\mathrm{fg}}(10, 3)$ & 8 & 10 & 12 & 12 & \textbf{13} & \textbf{New bound ($+1$)} \\
+$H_{\mathrm{fg}}(12, 3)$ & 10 & 11 & 14 & 15 & \textbf{15} & Matches~\cite{Xiong2024} (explicit) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{All 15 certified hyperbolic limit cycles of \texttt{gen\_lienard\_wr\_12\_3} ($\deg(f,g) = (12,3)$, $H(13,3) \ge 15$, standalone 48-digit \texttt{mpmath.iv}).}
+\caption{All 15 certified hyperbolic limit cycles of \texttt{gen\_lienard\_wr\_12\_3} ($H_{\mathrm{fg}}(12,3) \ge 15$, standalone 48-digit \texttt{mpmath.iv}).}
 \label{tab:wr123}
 \scriptsize
 \begin{tabular}{@{}rlccrcr@{}}
@@ -264,13 +335,13 @@ $(12, 3)$ & $(13, 3)$ & 10 & 11 & 14 & 14 & 15 & \textbf{15} & Matches~\cite{Xio
 \end{tabular}
 \end{table}
 
-\subsection{Additional Compact Generalized Li\'enard Witnesses ($H(7,5) \ge 9$, $H(7,3) \ge 8$, $H(6,3) \ge 6$)}
+\subsection{Compact Low-Degree Generalized Li\'enard Witnesses ($H_{\mathrm{fg}}(6,5) \ge 9$, $H_{\mathrm{fg}}(6,3) \ge 8$, $H_{\mathrm{fg}}(5,3) \ge 6$)}
 
-Fixing $\alpha = \tfrac{1}{2}$, we also certify three low-degree exact-rational witnesses (exact degrees and equilibria proved in Lean~4 in \nolinkurl{Hilbert16/WitnessModels.lean}):
+Fixing $\alpha = \tfrac{1}{2}$, we also provide three compact low-degree exact-rational certified witnesses (exact degrees and equilibria proved in Lean~4 in \nolinkurl{Hilbert16/WitnessModels.lean}):
 \begin{itemize}[leftmargin=1.6em,itemsep=2pt]
-\item \textbf{$H(7,5) \ge 9$ ($\deg(f,g)=(6,5)$, \texttt{gen\_lienard\_h7\_5}, 9/9 cycles):} $g_{7,5}(x) = (x+\tfrac{37}{20})(x+1)(x-\tfrac{1}{10})(x-1)(x-\tfrac{37}{20})$, $\eps = 1/500$, $b_{7,5}(x) = (332 - 2803 x - 1952 x^2 + 841 x^3 + 9022 x^4 - 2474 x^6)/10000$, activating all five annuli ($L=2, C=2, R=1, \mathrm{MidCR}=2, O=2$, $+3$ over Huzak--De Maesschalck~\cite{HuzakDeMaesschalck2014}, though below Xiong--Han's asymptotic quintic bounds~\cite{XiongHan2014}).
-\item \textbf{$H(7,3) \ge 8$ ($\deg(f,g)=(6,3)$, \texttt{gen\_lienard\_h7\_3}, 8/8 cycles):} $g_{7,3}(x) = (x+1)(x-\tfrac{1}{50})(x-1)$, $\eps = 1/500$, $b_{7,3}(x) = (-529 - 75 x - 5560 x^2 + 8059 x^4 + 72 x^5 - 1962 x^6)/10000$ ($L=3, R=3, O=2$, $+3$ over~\cite{HuzakDeMaesschalck2014} and explicitly certifying the count $8$ of~\cite{YangHanRomanovski2010}).
-\item \textbf{$H(6,3) \ge 6$ ($\deg(f,g)=(5,3)$, \texttt{gen\_lienard\_h6\_3}, 6/6 cycles):} $g_{6,3}(x) = (x+1)(x-\tfrac{9}{20})(x-1)$, $\eps = 1/100$, $b_{6,3}(x) = (-899 + 3306 x + 6675 x^2 - 5744 x^4 - 3265 x^5)/10000$ ($L=3, R=2, O=1$, $+1$ over~\cite{HuzakDeMaesschalck2014}).
+\item \textbf{$H_{\mathrm{fg}}(6,5) \ge 9$ (\texttt{gen\_lienard\_h7\_5}, 9/9 cycles):} $g_{6,5}(x) = (x+\tfrac{37}{20})(x+1)(x-\tfrac{1}{10})(x-1)(x-\tfrac{37}{20})$, $\eps = 1/500$, $b_{6,5}(x) = (332 - 2803 x - 1952 x^2 + 841 x^3 + 9022 x^4 - 2474 x^6)/10000$, explicitly activating all five period annuli ($L=2, C=2, R=1, \mathrm{MidCR}=2, O=2$; note this compact explicit realization is below the asymptotic quintic-restoring bounds of Xiong--Han~\cite{XiongHan2014}).
+\item \textbf{$H_{\mathrm{fg}}(6,3) \ge 8$ (\texttt{gen\_lienard\_h7\_3}, 8/8 cycles):} $g_{6,3}(x) = (x+1)(x-\tfrac{1}{50})(x-1)$, $\eps = 1/500$, $b_{6,3}(x) = (-529 - 75 x - 5560 x^2 + 8059 x^4 + 72 x^5 - 1962 x^6)/10000$ ($L=3, R=3, O=2$), explicitly realizing Yang--Han--Romanovski's~\cite{YangHanRomanovski2010} bound $8$ at finite amplitude.
+\item \textbf{$H_{\mathrm{fg}}(5,3) \ge 6$ (\texttt{gen\_lienard\_h6\_3}, 6/6 cycles):} $g_{5,3}(x) = (x+1)(x-\tfrac{9}{20})(x-1)$, $\eps = 1/100$, $b_{5,3}(x) = (-899 + 3306 x + 6675 x^2 - 5744 x^4 - 3265 x^5)/10000$ ($L=3, R=2, O=1$; a compact finite-amplitude witness below the asymptotic bound $7$ of~\cite{YangHanRomanovski2010}).
 \end{itemize}
 
 \section{Planar Cubic Kukles Systems: 7/7 Macroscopic Cycles and a Two-Focus Obstruction Theorem}
@@ -338,7 +409,7 @@ Since $a \in (-1,1)$ implies $2(a^2-1)b_2^2 - 9 \le -9 < 0$ for every $b_2 \in \
 Hence both $(\pm 1,0)$ are simultaneous centers in both real cases, obstructing simultaneous two-focus weak foci of order $\ge 2$ in planar cubic Kukles systems.
 \end{theorem}
 
-\section{Classical Li\'enard Systems (Smale's 13th) and General Planar Cubic Systems $H(3)$}
+\section{Classical Li\'enard Systems (Smale's 13th) and Complementary Planar Cubic Witnesses}
 
 \subsection{Explicit Classical Li\'enard Witnesses for $L(6) \ge 4$ and $L(7) \ge 5$}
 
@@ -352,9 +423,9 @@ De Maesschalck--Dumortier~\cite{DeMaesschalckDumortier2011} and De Maesschalck--
 \end{align*}
 certified in standalone 36-digit \texttt{mpmath.iv} with \textbf{4/4} (\texttt{S-U-S-U}, $\max q = 3.40\times 10^{-5}$) and \textbf{5/5} (\texttt{S-U-S-U-S}, $\max q = 9.05\times 10^{-4}$) limit cycles respectively.
 
-\subsection{General Planar Cubic Vector Fields $H(3)$ (32 Certified Cycles across 3 Witnesses)}
+\subsection{Complementary Planar Cubic Vector Fields (32 Certified Cycles across 3 Witnesses)}
 
-While the standing asymptotic cubic record is $H(3) \ge 13$~\cite{LiLiuYang2009,YangHanLiYu2010}, we provide three distinct exact-rational cubic witnesses certified in standalone 36-digit \texttt{mpmath.iv}:
+Alongside our 13-cycle cubic witness \texttt{cubic\_h3\_13}, we provide three additional exact-rational planar cubic witnesses certified in standalone 36-digit \texttt{mpmath.iv}:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
 \item \textbf{Ultra-sparse Type-1 cubic (\texttt{cubic\_h3\_type1\_11}, 11/11 cycles):} a 9-term exact decimal perturbation of the classic 5-center configuration (cf.\ Han--Wu--Bi~\cite{HanWuBi2005}), $P = \tfrac{199}{10^5}x + \tfrac{18}{25}y - \tfrac{253}{2\cdot 10^5}x^3 + \tfrac{3}{20}x^2y - y^3$, $Q = -x + x^3 - \tfrac{3}{20}xy^2 + \tfrac{43}{5\cdot 10^4}y^3$, realizing $[2,2,2,2,1,1,0,1]$ with $\max q = 2.25\times 10^{-4}$.
 \item \textbf{Asymmetric 20-parameter Type-2 cubic (\texttt{cubic\_h3\_type2\_11}, 11/11 cycles):} breaks $\Z_2$ symmetry across all 20 cubic coefficients to double both compound eyes simultaneously into $[1,2,2,1,2,2,0,1]$ ($\max q = 9.72\times 10^{-4}$).
@@ -363,10 +434,10 @@ While the standing asymptotic cubic record is $H(3) \ge 13$~\cite{LiLiuYang2009,
 
 \section{Lean 4.36.0 Formalization and Continuous Reproducibility}
 
-The public repository \texttt{ivan-fr/hilbert16-certified-cycles} (v2.1) runs \textbf{14 parallel GitHub Actions CI jobs}:
+The public repository \texttt{ivan-fr/hilbert16-certified-cycles} (v2.2) runs \textbf{15 parallel GitHub Actions CI jobs}:
 \begin{itemize}[leftmargin=1.6em,itemsep=2pt]
-\item \textbf{Pure-kernel Lean~4.36.0 module (\nolinkurl{lean/Hilbert16/}):} 5 modules exporting \textbf{35 audited theorems} in \texttt{CheckAxioms.lean}, verified in CI to depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom}, \texttt{unsafe}, or \texttt{partial}.
-\item \textbf{Standalone read-only verifier (\nolinkurl{verifier/verify_hilbert16.py}):} depends only on the Python standard library and \texttt{mpmath}, checks SHA-256 checksums on \nolinkurl{verifier/witnesses.json}, and certifies all \textbf{109/109 limit cycles} across 12 parallel CI matrix jobs.
+\item \textbf{Pure-kernel Lean~4.36.0 module (\nolinkurl{lean/Hilbert16/}):} 6 modules exporting \textbf{41 audited theorems} in \texttt{CheckAxioms.lean}, verified in CI to depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom}, \texttt{unsafe}, or \texttt{partial}.
+\item \textbf{Standalone read-only verifier (\nolinkurl{verifier/verify_hilbert16.py}):} depends only on the Python standard library and \texttt{mpmath}, checks SHA-256 checksums on \nolinkurl{verifier/witnesses.json}, and certifies all \textbf{122/122 limit cycles} across 13 parallel CI matrix jobs.
 \item \textbf{Pure 7-bit ASCII and Tectonic PDF build:} automatically verifies pure ASCII encoding and compiles this manuscript.
 \end{itemize}
 
@@ -414,23 +485,11 @@ M.~Han, Y.~Wu, and P.~Bi,
 Discrete Contin.\ Dyn.\ Syst.\ \textbf{12} (2005), 675--686.
 \href{https://doi.org/10.3934/dcds.2005.12.675}{doi:10.3934/dcds.2005.12.675}.
 
-\bibitem{HanYangLi2023}
-M.~Han, J.~Yang, and J.~Li,
-\emph{General study on limit cycle bifurcation near a double homoclinic loop},
-J.\ Differential Equations \textbf{347} (2023), 1--23.
-\href{https://doi.org/10.1016/j.jde.2022.11.031}{doi:10.1016/j.jde.2022.11.031}.
-
 \bibitem{Hilbert1900}
 D.~Hilbert,
 \emph{Mathematical problems},
 Bull.\ Amer.\ Math.\ Soc.\ \textbf{8} (1902), 437--479.
 \href{https://doi.org/10.1090/s0002-9904-1902-00923-3}{doi:10.1090/s0002-9904-1902-00923-3}.
-
-\bibitem{HuzakDeMaesschalck2014}
-R.~Huzak and P.~De Maesschalck,
-\emph{Slow divergence integrals in generalized Li\'enard equations near centers},
-Electron.\ J.\ Qual.\ Theory Differ.\ Equ.\ \textbf{2014}, No.~66, 1--10.
-\href{https://doi.org/10.14232/ejqtde.2014.1.66}{doi:10.14232/ejqtde.2014.1.66}.
 
 \bibitem{Ilyashenko2002}
 Yu.~Ilyashenko,

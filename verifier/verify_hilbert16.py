@@ -172,10 +172,15 @@ def _eval_split_at_k(spec, k, xp, yp, mpow, zero):
 
 
 class PlanarPolySystem:
-    """Exact-rational planar polynomial vector field x' = P(x,y), y' = Q(x,y)."""
+    """Exact-rational planar polynomial vector field x' = P(x,y), y' = Q(x,y),
+    optionally time-rescaled by the globally positive factor D(x,y) = 1 + x^2 + y^2."""
 
-    def __init__(self, p_terms, q_terms, dps):
+    def __init__(self, p_terms, q_terms, dps, time_scale="unit"):
         self.dps = dps
+        self.time_scale = time_scale
+        self.rescaled = (time_scale == "inv_1_plus_r2")
+        if time_scale not in ("unit", "inv_1_plus_r2"):
+            raise ValueError(f"Unsupported time_scale: {time_scale}")
         iv.dps = dps
         mp.dps = dps + 10
         self.p_raw = [(int(t["px"]), int(t["py"]), int(t["num"]), int(t["den"])) for t in p_terms if int(t["num"]) != 0]
@@ -191,7 +196,7 @@ class PlanarPolySystem:
             return [(px, py, iv.mpf(num) / iv.mpf(den)) for (px, py, num, den) in terms]
 
         def to_f64(terms):
-            return [(px, py, float(num) / float(den)) for (px, py, num, den) in terms]
+            return [(px, py, float(mp.mpf(num) / mp.mpf(den))) for (px, py, num, den) in terms]
 
         def to_mp(terms):
             return [(px, py, mp.mpf(num) / mp.mpf(den)) for (px, py, num, den) in terms]
@@ -223,6 +228,9 @@ class PlanarPolySystem:
 
         self.max_px = max((a for (a, _) in all_monos), default=0)
         self.max_py = max((b for (_, b) in all_monos), default=0)
+        if self.rescaled:
+            self.max_px = max(self.max_px, 2)
+            self.max_py = max(self.max_py, 2)
 
         self.mixed_all = sorted((a, b) for (a, b) in all_monos if a >= 1 and b >= 1)
         mixed_all_idx = {pair: idx for idx, pair in enumerate(self.mixed_all)}
@@ -246,12 +254,15 @@ class PlanarPolySystem:
                 return ("zero", None) if c0 is None else ("const", c0)
             return ("poly", None)
 
-        self.j_kinds = (
-            _jac_kind(self.px_spec_all),
-            _jac_kind(self.py_spec_all),
-            _jac_kind(self.qx_spec_all),
-            _jac_kind(self.qy_spec_all),
-        )
+        if self.rescaled:
+            self.j_kinds = (("poly", None), ("poly", None), ("poly", None), ("poly", None))
+        else:
+            self.j_kinds = (
+                _jac_kind(self.px_spec_all),
+                _jac_kind(self.py_spec_all),
+                _jac_kind(self.qx_spec_all),
+                _jac_kind(self.qy_spec_all),
+            )
 
         self.p_spec_f64 = _split_poly_terms(self.p_f64, mixed_all_idx)
         self.q_spec_f64 = _split_poly_terms(self.q_f64, mixed_all_idx)
@@ -267,9 +278,9 @@ class PlanarPolySystem:
         self.qx_spec_mp = _split_poly_terms(self.qx_mp, mixed_all_idx)
         self.qy_spec_mp = _split_poly_terms(self.qy_mp, mixed_all_idx)
 
-        self.inv_iv = [iv.mpf(1) / iv.mpf(k + 1) for k in range(40)]
-        self.inv_f64 = [1.0 / float(k + 1) for k in range(40)]
-        self.inv_mp = [mp.mpf(1) / mp.mpf(k + 1) for k in range(40)]
+        self.inv_iv = [iv.mpf(1) / iv.mpf(k + 1) for k in range(64)]
+        self.inv_f64 = [1.0 / float(k + 1) for k in range(64)]
+        self.inv_mp = [mp.mpf(1) / mp.mpf(k + 1) for k in range(64)]
 
     # --- Fast non-rigorous integrators ONLY for preconditioner R = DF(u0)^{-1} ---
 
@@ -286,11 +297,16 @@ class PlanarPolySystem:
         vy = zero
         for (px, py, c) in q_terms:
             vy = vy + c * xp[px] * yp[py]
+        if self.rescaled:
+            inv_d = one / (one + x * x + y * y)
+            vx = vx * inv_d
+            vy = vy * inv_d
         return [vx, vy]
 
     def _taylor_step_num_var(self, x0, y0, h, order, use_mp=False):
         zero = mp.mpf(0) if use_mp else 0.0
         one = mp.mpf(1) if use_mp else 1.0
+        two = mp.mpf(2) if use_mp else 2.0
         inv_tbl = self.inv_mp if use_mp else self.inv_f64
         p_sp = self.p_spec_mp if use_mp else self.p_spec_f64
         q_sp = self.q_spec_mp if use_mp else self.q_spec_f64
@@ -311,6 +327,11 @@ class PlanarPolySystem:
         j01 = [zero] * order
         j10 = [zero] * order
         j11 = [zero] * order
+        if self.rescaled:
+            d_jet = [zero] * order
+            u_jet = [zero] * order
+            v_jet = [zero] * order
+            inv_d0 = zero
 
         for k in range(order):
             if self.max_px >= 1:
@@ -337,12 +358,58 @@ class PlanarPolySystem:
                     s = s + xa[j] * yb[k - j]
                 mpow[mi][k] = s
             ik = inv_tbl[k]
-            cx[k + 1] = _eval_split_at_k(p_sp, k, xp, yp, mpow, zero) * ik
-            cy[k + 1] = _eval_split_at_k(q_sp, k, xp, yp, mpow, zero) * ik
-            j00[k] = _eval_split_at_k(px_sp, k, xp, yp, mpow, zero)
-            j01[k] = _eval_split_at_k(py_sp, k, xp, yp, mpow, zero)
-            j10[k] = _eval_split_at_k(qx_sp, k, xp, yp, mpow, zero)
-            j11[k] = _eval_split_at_k(qy_sp, k, xp, yp, mpow, zero)
+            pk = _eval_split_at_k(p_sp, k, xp, yp, mpow, zero)
+            qk = _eval_split_at_k(q_sp, k, xp, yp, mpow, zero)
+            pxk = _eval_split_at_k(px_sp, k, xp, yp, mpow, zero)
+            pyk = _eval_split_at_k(py_sp, k, xp, yp, mpow, zero)
+            qxk = _eval_split_at_k(qx_sp, k, xp, yp, mpow, zero)
+            qyk = _eval_split_at_k(qy_sp, k, xp, yp, mpow, zero)
+            if self.rescaled:
+                dk = (one if k == 0 else zero) + xp[2][k] + yp[2][k]
+                d_jet[k] = dk
+                if k == 0:
+                    inv_d0 = one / dk
+                su = pk
+                sv = qk
+                for j in range(1, k + 1):
+                    dj = d_jet[j]
+                    su = su - dj * u_jet[k - j]
+                    sv = sv - dj * v_jet[k - j]
+                uk = su * inv_d0
+                vk = sv * inv_d0
+                u_jet[k] = uk
+                v_jet[k] = vk
+                cx[k + 1] = uk * ik
+                cy[k + 1] = vk * ik
+                xu = yu = xv = yv = zero
+                for j in range(k + 1):
+                    cxj, cyj = cx[j], cy[j]
+                    ukj, vkj = u_jet[k - j], v_jet[k - j]
+                    xu = xu + cxj * ukj
+                    yu = yu + cyj * ukj
+                    xv = xv + cxj * vkj
+                    yv = yv + cyj * vkj
+                n00 = pxk - two * xu
+                n01 = pyk - two * yu
+                n10 = qxk - two * xv
+                n11 = qyk - two * yv
+                for j in range(1, k + 1):
+                    dj = d_jet[j]
+                    n00 = n00 - dj * j00[k - j]
+                    n01 = n01 - dj * j01[k - j]
+                    n10 = n10 - dj * j10[k - j]
+                    n11 = n11 - dj * j11[k - j]
+                j00[k] = n00 * inv_d0
+                j01[k] = n01 * inv_d0
+                j10[k] = n10 * inv_d0
+                j11[k] = n11 * inv_d0
+            else:
+                cx[k + 1] = pk * ik
+                cy[k + 1] = qk * ik
+                j00[k] = pxk
+                j01[k] = pyk
+                j10[k] = qxk
+                j11[k] = qyk
 
         v00 = [zero] * (order + 1)
         v01 = [zero] * (order + 1)
@@ -408,6 +475,10 @@ class PlanarPolySystem:
         vy = iv.mpf(0)
         for (px, py, c) in self.q_iv:
             vy = vy + c * xp[px] * yp[py]
+        if self.rescaled:
+            inv_d = one / (one + x * x + y * y)
+            vx = vx * inv_d
+            vy = vy * inv_d
         return [vx, vy]
 
     def eval_jac_iv(self, x, y):
@@ -430,11 +501,27 @@ class PlanarPolySystem:
         j11 = iv.mpf(0)
         for (px, py, c) in self.qy_iv:
             j11 = j11 + c * xp[px] * yp[py]
+        if self.rescaled:
+            vx = iv.mpf(0)
+            for (px, py, c) in self.p_iv:
+                vx = vx + c * xp[px] * yp[py]
+            vy = iv.mpf(0)
+            for (px, py, c) in self.q_iv:
+                vy = vy + c * xp[px] * yp[py]
+            inv_d = one / (one + x * x + y * y)
+            u = vx * inv_d
+            v = vy * inv_d
+            two = iv.mpf(2)
+            j00 = (j00 - two * x * u) * inv_d
+            j01 = (j01 - two * y * u) * inv_d
+            j10 = (j10 - two * x * v) * inv_d
+            j11 = (j11 - two * y * v) * inv_d
         return [j00, j01, j10, j11]
 
     def taylor_jet_iv(self, x0, y0, order, need_jac=False):
         zero = iv.mpf(0)
         one = iv.mpf(1)
+        two = iv.mpf(2)
         cx = [zero] * (order + 1)
         cy = [zero] * (order + 1)
         cx[0] = x0
@@ -464,6 +551,12 @@ class PlanarPolySystem:
             qx_spec = self.qx_spec_all
             qy_spec = self.qy_spec_all
 
+        if self.rescaled:
+            d_jet = [zero] * order
+            u_jet = [zero] * order
+            v_jet = [zero] * order
+            inv_d0 = zero
+
         for k in range(order):
             if max_px >= 1:
                 xp[1][k] = cx[k]
@@ -490,14 +583,63 @@ class PlanarPolySystem:
                 mpow[mi][k] = s
 
             ik = inv_iv[k]
-            cx[k + 1] = _eval_split_at_k(p_spec, k, xp, yp, mpow, zero) * ik
-            cy[k + 1] = _eval_split_at_k(q_spec, k, xp, yp, mpow, zero) * ik
+            pk = _eval_split_at_k(p_spec, k, xp, yp, mpow, zero)
+            qk = _eval_split_at_k(q_spec, k, xp, yp, mpow, zero)
 
-            if need_jac:
-                j00[k] = _eval_split_at_k(px_spec, k, xp, yp, mpow, zero)
-                j01[k] = _eval_split_at_k(py_spec, k, xp, yp, mpow, zero)
-                j10[k] = _eval_split_at_k(qx_spec, k, xp, yp, mpow, zero)
-                j11[k] = _eval_split_at_k(qy_spec, k, xp, yp, mpow, zero)
+            if self.rescaled:
+                dk = (one if k == 0 else zero) + xp[2][k] + yp[2][k]
+                d_jet[k] = dk
+                if k == 0:
+                    inv_d0 = one / dk
+                su = pk
+                sv = qk
+                for j in range(1, k + 1):
+                    dj = d_jet[j]
+                    su = su - dj * u_jet[k - j]
+                    sv = sv - dj * v_jet[k - j]
+                uk = su * inv_d0
+                vk = sv * inv_d0
+                u_jet[k] = uk
+                v_jet[k] = vk
+                cx[k + 1] = uk * ik
+                cy[k + 1] = vk * ik
+
+                if need_jac:
+                    pxk = _eval_split_at_k(px_spec, k, xp, yp, mpow, zero)
+                    pyk = _eval_split_at_k(py_spec, k, xp, yp, mpow, zero)
+                    qxk = _eval_split_at_k(qx_spec, k, xp, yp, mpow, zero)
+                    qyk = _eval_split_at_k(qy_spec, k, xp, yp, mpow, zero)
+                    xu = yu = xv = yv = zero
+                    for j in range(k + 1):
+                        cxj, cyj = cx[j], cy[j]
+                        ukj, vkj = u_jet[k - j], v_jet[k - j]
+                        xu = xu + cxj * ukj
+                        yu = yu + cyj * ukj
+                        xv = xv + cxj * vkj
+                        yv = yv + cyj * vkj
+                    n00 = pxk - two * xu
+                    n01 = pyk - two * yu
+                    n10 = qxk - two * xv
+                    n11 = qyk - two * yv
+                    for j in range(1, k + 1):
+                        dj = d_jet[j]
+                        n00 = n00 - dj * j00[k - j]
+                        n01 = n01 - dj * j01[k - j]
+                        n10 = n10 - dj * j10[k - j]
+                        n11 = n11 - dj * j11[k - j]
+                    j00[k] = n00 * inv_d0
+                    j01[k] = n01 * inv_d0
+                    j10[k] = n10 * inv_d0
+                    j11[k] = n11 * inv_d0
+            else:
+                cx[k + 1] = pk * ik
+                cy[k + 1] = qk * ik
+
+                if need_jac:
+                    j00[k] = _eval_split_at_k(px_spec, k, xp, yp, mpow, zero)
+                    j01[k] = _eval_split_at_k(py_spec, k, xp, yp, mpow, zero)
+                    j10[k] = _eval_split_at_k(qx_spec, k, xp, yp, mpow, zero)
+                    j11[k] = _eval_split_at_k(qy_spec, k, xp, yp, mpow, zero)
 
         if need_jac:
             return cx, cy, (j00, j01, j10, j11)
@@ -667,55 +809,67 @@ class PlanarPolySystem:
     def integrate_segment_point_iv(self, x0_iv, h_seg_iv, order=14, max_step=0.08, rem_tol=1e-17):
         """
         Rigorous state-only integration over [0, h_seg_iv] using exact dyadic ticks
-        in [0, 2^20] (every integer / 2^20 is an exact binary rational).
+        in [0, 2^40] (every integer / 2^40 is an exact binary rational).
         If interval wrapping exceeds threshold on a stiff segment, switches cleanly to
         2D QR centered-form (Lohner) propagation for that segment.
         """
-        TICKS = 1 << 20
+        if self.rescaled:
+            xe, _, _, _ = self.integrate_segment_lohner_iv(
+                x0_iv,
+                h_seg_iv,
+                order=order,
+                max_step=max_step,
+                rem_state_tol=rem_tol,
+                rem_var_tol=1e-1,
+            )
+            return xe
+        TICKS = 1 << 40
         dticks = max(1, min(TICKS >> 1, int(TICKS * max_step / max(float(h_seg_iv.b), 1e-12))))
         inv_ord = 1.0 / float(order + 1)
 
         X = [x0_iv[0], x0_iv[1]]
         pos = 0
-        wrap_limit = rem_tol * 1e3
         while pos < TICKS:
             step_t = min(dticks, TICKS - pos)
+            rmag = max(1.0, float(iv_mag(X[0])), float(iv_mag(X[1]))) if self.rescaled else 1.0
+            tol_eff = rem_tol * rmag
+            wrap_limit = tol_eff * 1e3
             while True:
                 dtau = iv.mpf(step_t) / iv.mpf(TICKS)
                 h_iv = h_seg_iv * dtau
                 res = self.rigorous_step_state_only(X, h_iv, order)
                 if res is not None:
                     X_next, rem_mag = res
-                    if rem_mag <= rem_tol or step_t == 1:
+                    if rem_mag <= tol_eff or step_t == 1:
                         X = X_next
                         pos += step_t
                         if max(float(X[0].delta), float(X[1].delta)) > wrap_limit:
-                            xe, _, _ = self.integrate_segment_lohner_iv(
+                            xe, _, _, _ = self.integrate_segment_lohner_iv(
                                 x0_iv,
                                 h_seg_iv,
-                                order=min(order, 14),
-                                max_step=0.05,
+                                order=order,
+                                max_step=max_step,
                                 rem_state_tol=rem_tol,
                                 rem_var_tol=1e-1,
                             )
                             return xe
                         if rem_mag > 0.0:
-                            fac = min(1.8, max(0.5, (0.35 * rem_tol / rem_mag) ** inv_ord))
+                            fac = min(1.8, max(0.5, (0.35 * tol_eff / rem_mag) ** inv_ord))
                             dticks = max(1, min(TICKS >> 1, int(step_t * fac)))
                         else:
                             dticks = min(TICKS >> 1, int(step_t * 1.5))
                         break
                     else:
-                        fac = min(0.75, max(0.25, (0.25 * rem_tol / rem_mag) ** inv_ord))
+                        fac = min(0.75, max(0.25, (0.25 * tol_eff / rem_mag) ** inv_ord))
                         step_t = max(1, int(step_t * fac))
                         dticks = min(dticks, step_t)
                         continue
                 if step_t <= 4:
-                    xe, _, _ = self.integrate_segment_lohner_iv(
+                    xe, _, _, _ = self.integrate_segment_lohner_iv(
                         x0_iv,
                         h_seg_iv,
-                        order=min(order, 14),
-                        max_step=0.05,
+                        order=order,
+                        max_step=max_step,
                         rem_state_tol=rem_tol,
                         rem_var_tol=1e-1,
                     )
@@ -729,9 +883,9 @@ class PlanarPolySystem:
     ):
         """
         Rigorous 2D QR centered-form (Lohner) integration of state X0_box and variational
-        matrix V over [0, h_seg_iv] using exact dyadic ticks in [0, 2^20].
+        matrix V over [0, h_seg_iv] using exact dyadic ticks in [0, 2^40].
         """
-        TICKS = 1 << 20
+        TICKS = 1 << 40
         dticks = max(1, min(TICKS >> 1, int(TICKS * max_step / max(float(h_seg_iv.b), 1e-12))))
         inv_ord = 1.0 / float(order + 1)
 
@@ -740,6 +894,7 @@ class PlanarPolySystem:
         s = [X0_box[0] - m[0], X0_box[1] - m[1]]
 
         V_seg = [iv.mpf(1), iv.mpf(0), iv.mpf(0), iv.mpf(1)]
+        det_seg = iv.mpf(1)
         tube_boxes = []
         pos = 0
 
@@ -747,6 +902,8 @@ class PlanarPolySystem:
             step_t = min(dticks, TICKS - pos)
             Qs = iv_mat2_vec(Q, s)
             X_box = [m[0] + Qs[0], m[1] + Qs[1]]
+            rmag = max(1.0, float(iv_mag(m[0])), float(iv_mag(m[1]))) if self.rescaled else 1.0
+            s_tol_eff = rem_state_tol * rmag
 
             while True:
                 dtau = iv.mpf(step_t) / iv.mpf(TICKS)
@@ -754,7 +911,7 @@ class PlanarPolySystem:
                 res = self.rigorous_lohner_step(m, X_box, h_iv, order)
                 if res is not None:
                     Ym, A_box, B_box, rem_s, rem_v = res
-                    if (rem_s <= rem_state_tol and rem_v <= rem_var_tol) or step_t == 1:
+                    if (rem_s <= s_tol_eff and rem_v <= rem_var_tol) or step_t == 1:
                         AQ = iv_mat2_mul(A_box, Q)
                         m_next = [Ym[0].mid, Ym[1].mid]
                         e_m = [Ym[0] - m_next[0], Ym[1] - m_next[1]]
@@ -769,10 +926,12 @@ class PlanarPolySystem:
                         Q = Q_next
                         s = s_next
                         V_seg = iv_mat2_mul(A_box, V_seg)
+                        det_a = A_box[0] * A_box[3] - A_box[1] * A_box[2]
+                        det_seg = det_seg * det_a
                         tube_boxes.append(B_box)
                         pos += step_t
                         ratio = max(
-                            rem_s / max(rem_state_tol, 1e-300),
+                            rem_s / max(s_tol_eff, 1e-300),
                             rem_v / max(rem_var_tol, 1e-300),
                         )
                         if ratio > 0.0:
@@ -783,7 +942,7 @@ class PlanarPolySystem:
                         break
                     else:
                         ratio = max(
-                            rem_s / max(rem_state_tol, 1e-300),
+                            rem_s / max(s_tol_eff, 1e-300),
                             rem_v / max(rem_var_tol, 1e-300),
                         )
                         fac = min(0.75, max(0.25, (0.25 / ratio) ** inv_ord))
@@ -798,7 +957,7 @@ class PlanarPolySystem:
 
         Qs_end = iv_mat2_vec(Q, s)
         X_end = [m[0] + Qs_end[0], m[1] + Qs_end[1]]
-        return X_end, V_seg, tube_boxes
+        return X_end, V_seg, det_seg, tube_boxes
 
 
 # ---------------------------------------------------------------------------
@@ -834,7 +993,7 @@ def invert_matrix_generic(A, n, one, zero):
     return [[M[i][n + j] for j in range(n)] for i in range(n)]
 
 
-def build_preconditioner(ode, nodes_str, T_str, pn_str, M, use_mp=False):
+def build_preconditioner(ode, nodes_str, T_str, pn_str, M, use_mp=False, order=None, max_step=None):
     dim = 2 * M + 1
     zero = mp.mpf(0) if use_mp else 0.0
     one = mp.mpf(1) if use_mp else 1.0
@@ -844,8 +1003,10 @@ def build_preconditioner(ode, nodes_str, T_str, pn_str, M, use_mp=False):
     pn_num = [mp.mpf(pn_str[0]), mp.mpf(pn_str[1])] if use_mp else [float(pn_str[0]), float(pn_str[1])]
 
     J = [[zero] * dim for _ in range(dim)]
-    order = 16 if use_mp else 12
-    max_step = 0.025 if use_mp else 0.02
+    if order is None:
+        order = 16 if use_mp else 12
+    if max_step is None:
+        max_step = 0.025 if use_mp else 0.02
     for k in range(M):
         xk = [mp.mpf(nodes_str[k][0]), mp.mpf(nodes_str[k][1])] if use_mp else [float(nodes_str[k][0]), float(nodes_str[k][1])]
         _, Vk, f_end = ode.integrate_segment_precond(xk, h_seg, use_mp=use_mp, order=order, max_step=max_step)
@@ -875,7 +1036,8 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
     iv.dps = dps
     mp.dps = dps + 10
 
-    ode = PlanarPolySystem(sys_dict["P"], sys_dict["Q"], dps)
+    time_scale = cyc_dict.get("time_scale", "unit")
+    ode = PlanarPolySystem(sys_dict["P"], sys_dict["Q"], dps, time_scale=time_scale)
     M = int(cyc_dict["m_segments"])
     dim = 2 * M + 1
 
@@ -898,26 +1060,47 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
     # Step 1: Fast preconditioner R = DF(u0)^{-1} (~5ms in float64; mpmath.mp if ||R|| > 1e6)
     R_num, R_norm = build_preconditioner(ode, nodes_str, T_str, pn_str, M, use_mp=False)
     if R_norm > 1e6:
-        R_num, R_norm = build_preconditioner(ode, nodes_str, T_str, pn_str, M, use_mp=True)
+        pre_ord = 32 if dps >= 65 else (24 if dps >= 50 else 16)
+        pre_step = 0.08 if pre_ord >= 24 else 0.025
+        R_num, R_norm = build_preconditioner(
+            ode, nodes_str, T_str, pn_str, M, use_mp=True, order=pre_ord, max_step=pre_step
+        )
     R_iv = [[iv.mpf(R_num[i][j]) for j in range(dim)] for i in range(dim)]
 
     # Step 2 + Step 3: Rigorous F(u0) and DF(B) + Krawczyk-Banach (with 1-tier tighter tolerance
     # fallback if a cycle with very small |rho - 1| needs finer remainder control).
-    base_pt_ord = 16 if R_norm > 5e9 else (14 if (R_norm > 1e7 or ode.max_px >= 5) else 12)
-    base_box_ord = 14 if (R_norm > 5e9 or ode.max_px >= 5) else (12 if R_norm > 1e7 else 10)
-    tiers = [
-        (base_pt_ord, min(1e-16, 3e-16 / max(R_norm, 1.0)), base_box_ord, min(1e-8, 3e-5 / max(R_norm, 1.0))),
-        (base_pt_ord + 2, min(1e-18, 1e-17 / max(R_norm, 1.0)), base_box_ord + 2, min(1e-10, 2e-6 / max(R_norm, 1.0))),
-    ]
+    if R_norm > 1e13:
+        pt_ord_hi = 36 if R_norm > 1e20 else 30
+        box_ord_hi = 28 if R_norm > 1e20 else 24
+        step_cap = 0.25
+        tiers = [
+            (pt_ord_hi, min(1e-16, 1e-42 / R_norm), box_ord_hi, min(1e-8, 1e-11 / R_norm)),
+            (pt_ord_hi + 2, min(1e-18, 1e-46 / R_norm), box_ord_hi + 2, min(1e-10, 1e-13 / R_norm)),
+        ]
+    elif ode.rescaled:
+        step_cap = 0.6
+        tiers = [
+            (18, 1e-22, 16, 1e-16),
+            (20, 1e-25, 18, 1e-18),
+        ]
+    else:
+        step_cap = 0.085
+        base_pt_ord = 16 if R_norm > 5e9 else (14 if (R_norm > 1e7 or ode.max_px >= 5) else 12)
+        base_box_ord = 14 if (R_norm > 5e9 or ode.max_px >= 5) else (12 if R_norm > 1e7 else 10)
+        tiers = [
+            (base_pt_ord, min(1e-16, 3e-16 / max(R_norm, 1.0)), base_box_ord, min(1e-8, 3e-5 / max(R_norm, 1.0))),
+            (base_pt_ord + 2, min(1e-18, 1e-17 / max(R_norm, 1.0)), base_box_ord + 2, min(1e-10, 2e-6 / max(R_norm, 1.0))),
+        ]
 
     certified_data = None
     last_err = None
+    r_floor = min(1e-22, 1e-10 / max(R_norm, 1.0))
     for (pt_order, pt_tol, box_order, box_tol) in tiers:
         F0_iv = [iv.mpf(0)] * dim
         for k in range(M):
             xk = [u0_iv[2 * k], u0_iv[2 * k + 1]]
             x_end = ode.integrate_segment_point_iv(
-                xk, h_seg_iv, order=pt_order, max_step=0.08, rem_tol=pt_tol
+                xk, h_seg_iv, order=pt_order, max_step=step_cap, rem_tol=pt_tol
             )
             c_next = 2 * ((k + 1) % M)
             F0_iv[2 * k] = x_end[0] - u0_iv[c_next]
@@ -935,7 +1118,7 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
                 y_norm = m
 
         y_hi = float(y_norm.b)
-        r_float = max(y_hi * 4.0, 1e-22)
+        r_float = max(y_hi * 4.0, r_floor)
         if r_float > 1e-5:
             last_err = f"{sys_dict['id']} #{cyc_dict['index']}: residual ||R F(u0)||_inf = {y_hi:.3e} too large"
             continue
@@ -955,18 +1138,17 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
 
         for k in range(M):
             Bk = [B_u[2 * k], B_u[2 * k + 1]]
-            X_end_k, Vk_iv, tubes_k = ode.integrate_segment_lohner_iv(
+            X_end_k, Vk_iv, det_k, tubes_k = ode.integrate_segment_lohner_iv(
                 Bk,
                 B_h_seg,
                 order=box_order,
-                max_step=0.085,
+                max_step=step_cap,
                 rem_state_tol=box_tol,
-                rem_var_tol=box_tol,
+                rem_var_tol=(max(box_tol, 1e-7) if ode.rescaled else box_tol),
             )
             V_boxes.append(Vk_iv)
             f_end_boxes.append(ode.eval_rhs_iv(X_end_k[0], X_end_k[1]))
             all_tubes.extend(tubes_k)
-            det_k = Vk_iv[0] * Vk_iv[3] - Vk_iv[1] * Vk_iv[2]
             mu_iv = mu_iv * det_k
 
         # Sparse block-cyclic computation of Z = I - R * DF(B) and q = ||Z||_inf
@@ -1066,6 +1248,7 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
     return {
         "index": int(cyc_dict["index"]),
         "label": cyc_dict["label"],
+        "time_scale": time_scale,
         "m_segments": M,
         "x0_mid": float(B0[0].mid),
         "y0_mid": float(B0[1].mid),
@@ -1117,9 +1300,10 @@ def verify_pairwise_disjointness(results):
         tubes_i = results[i]["tubes_outer"]
         for j in range(i + 1, n):
             tj = results[j]["period_outer"]
-            # 1. Disjoint minimal periods => distinct orbits => disjoint curves
-            if ti[1] < tj[0] or tj[1] < ti[0]:
-                continue
+            # 1. Disjoint minimal periods (under identical time scale) => distinct orbits
+            if results[i]["time_scale"] == results[j]["time_scale"]:
+                if ti[1] < tj[0] or tj[1] < ti[0]:
+                    continue
             # 2. B0_i disjoint from all tube boxes of gamma_j
             b0_j = results[j]["b0_outer"]
             tubes_j = results[j]["tubes_outer"]
@@ -1186,8 +1370,9 @@ def main():
 
     tasks = []
     for s in systems:
-        eff_dps = max(args.dps, int(s.get("min_dps", args.dps)))
+        sys_min_dps = int(s.get("min_dps", args.dps))
         for c in s["cycles"]:
+            eff_dps = max(args.dps, int(c.get("min_dps", sys_min_dps)))
             tasks.append((s, c, eff_dps))
 
     # Schedule longest-period cycles first so parallel workers stay balanced
