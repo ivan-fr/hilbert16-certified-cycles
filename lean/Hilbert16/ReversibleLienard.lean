@@ -124,4 +124,34 @@ theorem classical_lienard_reversible_symmetry
   · convert hyc using 1
     ring
 
+/-- **Darboux Invariant Line Theorem.**
+For any restoring polynomial `g` and `α ≠ 0`, the horizontal line `y = 1 / α` is an exact
+invariant line of the unperturbed non-Hamiltonian reversible center
+`x' = y`, `y' = -g(x) * (1 - α * y)`: on `y = 1 / α`, the vertical velocity vanishes identically. -/
+theorem gen_lienard_darboux_invariant_line (g : ℝ → ℝ) (α x : ℝ) (hα : α ≠ 0) :
+    -g x * (1 - α * (1 / α)) = 0 := by
+  rw [mul_one_div_cancel hα, sub_self, mul_zero]
+
+/-- **Odd-`g` Time-Reversibility of the Darboux Center.**
+When `g(-x) = -g(x)` is odd (e.g., `g(x) = x * (x^2 - 1)`), the unperturbed Darboux-reversible
+system `x' = y`, `y' = -g(x) * (1 - α * y)` is strictly time-reversible under
+`(x, y, t) ↦ (-x, y, -t)`, pairing every left-well orbit with a congruent right-well orbit. -/
+theorem gen_lienard_odd_g_time_reversible
+    (g x y : ℝ → ℝ) (α t : ℝ)
+    (hodd : ∀ u, g (-u) = -g u)
+    (hx : HasDerivAt x (y (-t)) (-t))
+    (hy : HasDerivAt y (-g (x (-t)) * (1 - α * y (-t))) (-t)) :
+    HasDerivAt (fun s => -x (-s)) (y (-t)) t ∧
+    HasDerivAt (fun s => y (-s)) (-g (-x (-t)) * (1 - α * y (-t))) t := by
+  have hneg : HasDerivAt (fun s : ℝ => -s) (-1) t := (hasDerivAt_id' t).neg
+  have hxc : HasDerivAt (fun s => x (-s)) (y (-t) * (-1)) t := hx.comp t hneg
+  have hyc : HasDerivAt (fun s => y (-s)) ((-g (x (-t)) * (1 - α * y (-t))) * (-1)) t :=
+    hy.comp t hneg
+  constructor
+  · convert hxc.neg using 1
+    ring
+  · convert hyc using 1
+    rw [hodd]
+    ring
+
 end Hilbert16

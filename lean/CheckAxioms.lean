@@ -14,6 +14,8 @@ import Hilbert16
 #print axioms Hilbert16.gen_lienard_reversible_integrating_factor
 #print axioms Hilbert16.gen_lienard_reversible_first_integral
 #print axioms Hilbert16.classical_lienard_reversible_symmetry
+#print axioms Hilbert16.gen_lienard_darboux_invariant_line
+#print axioms Hilbert16.gen_lienard_odd_g_time_reversible
 
 -- Part 3: C_4-Anti-Invariance & Vanishing First-Order Melnikov (M_1 = 0)
 #print axioms Hilbert16.c4_hamiltonian_invariant
@@ -36,3 +38,9 @@ import Hilbert16
 #print axioms Hilbert16.gen_lienard_h7_3_equilibria
 #print axioms Hilbert16.gen_lienard_h6_3_exact_degrees
 #print axioms Hilbert16.gen_lienard_h6_3_equilibria
+#print axioms Hilbert16.gen_lienard_wr_8_3_exact_degrees
+#print axioms Hilbert16.gen_lienard_wr_8_3_equilibria
+#print axioms Hilbert16.gen_lienard_wr_10_3_exact_degrees
+#print axioms Hilbert16.gen_lienard_wr_10_3_equilibria
+#print axioms Hilbert16.gen_lienard_wr_12_3_exact_degrees
+#print axioms Hilbert16.gen_lienard_wr_12_3_equilibria

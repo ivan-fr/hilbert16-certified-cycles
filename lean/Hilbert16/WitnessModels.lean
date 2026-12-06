@@ -286,4 +286,156 @@ theorem gen_lienard_h6_3_equilibria (x y : ℝ) :
       eval_X, eval_C]
     rcases hx with rfl | rfl | rfl <;> norm_num
 
+/-! ### 4. World-Record Generalized Lienard Systems: `deg(f,g) = (8,3)>=10, (10,3)>=13, (12,3)>=15` -/
+
+noncomputable def gWR3Poly : Polynomial ℝ :=
+  X * (X - C 1) * (X + C 1)
+
+lemma gWR3Poly_natDegree : gWR3Poly.natDegree = 3 := by
+  have hm1 : (X : Polynomial ℝ).Monic := monic_X
+  have hm2 : (X - C (1 : ℝ)).Monic := monic_X_sub_C _
+  have hm3 : (X + C (1 : ℝ)).Monic := monic_X_add_C _
+  unfold gWR3Poly
+  rw [(hm1.mul hm2).natDegree_mul hm3, hm1.natDegree_mul hm2,
+      natDegree_X, natDegree_X_sub_C, natDegree_X_add_C]
+
+noncomputable def bWR83Poly : Polynomial ℝ :=
+  C (-567453 / 16777216) + C (-11356774 / 16777216) * X ^ 2 +
+  C (11906162 / 16777216) * X ^ 4 + C (2291423 / 16777216) * X ^ 6 +
+  C (-2273619 / 16777216) * X ^ 8
+
+noncomputable def fWR83Poly : Polynomial ℝ :=
+  -(C (9 / 4) * gWR3Poly + C (1 / 4096) * bWR83Poly)
+
+/-- Exact degrees `(deg f, deg g) = (8, 3)` (hence `(deg F, deg g) = (9, 3)`) for `gen_lienard_wr_8_3`. -/
+theorem gen_lienard_wr_8_3_exact_degrees :
+    gWR3Poly.natDegree = 3 ∧ fWR83Poly.natDegree = 8 := by
+  have hg_deg : gWR3Poly.natDegree = 3 := gWR3Poly_natDegree
+  have hb_le : bWR83Poly.natDegree ≤ 8 := by
+    unfold bWR83Poly
+    compute_degree!
+  have hf_le : fWR83Poly.natDegree ≤ 8 := by
+    have h := (gen_lienard_normal_form_equiv gWR3Poly bWR83Poly (9 / 4) (1 / 4096)).2
+    change fWR83Poly.natDegree ≤ max gWR3Poly.natDegree bWR83Poly.natDegree at h
+    omega
+  have hg_c8 : gWR3Poly.coeff 8 = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
+  have hf_c8 : fWR83Poly.coeff 8 ≠ 0 := by
+    unfold fWR83Poly bWR83Poly
+    simp only [coeff_neg, coeff_add, coeff_C_mul, hg_c8, coeff_C, coeff_X_pow]
+    norm_num
+  exact ⟨hg_deg, natDegree_eq_of_coeff_top hf_le hf_c8⟩
+
+/-- Exact 3 equilibria of `gen_lienard_wr_8_3`: `(-1, 0), (0, 0), (1, 0)`. -/
+theorem gen_lienard_wr_8_3_equilibria (x y : ℝ) :
+    (y = 0 ∧ -gWR3Poly.eval x - fWR83Poly.eval x * y = 0) ↔
+      (y = 0 ∧ (x = -1 ∨ x = 0 ∨ x = 1)) := by
+  constructor
+  · rintro ⟨rfl, hQ⟩
+    refine ⟨rfl, ?_⟩
+    simp only [mul_zero, sub_zero, neg_eq_zero, gWR3Poly, eval_mul, eval_add, eval_sub,
+      eval_X, eval_C] at hQ
+    rcases mul_eq_zero.mp hQ with h12 | h3
+    · rcases mul_eq_zero.mp h12 with h1 | h2
+      · right; left; exact h1
+      · right; right; linarith
+    · left; linarith
+  · rintro ⟨rfl, hx⟩
+    refine ⟨rfl, ?_⟩
+    simp only [mul_zero, sub_zero, neg_eq_zero, gWR3Poly, eval_mul, eval_add, eval_sub,
+      eval_X, eval_C]
+    rcases hx with rfl | rfl | rfl <;> norm_num
+
+noncomputable def bWR103Poly : Polynomial ℝ :=
+  C (-17792731 / 1073741824) + C (-486771008 / 1073741824) * X ^ 2 +
+  C (105950735 / 1073741824) * X ^ 4 + C (818827037 / 1073741824) * X ^ 6 +
+  C (-479982610 / 1073741824) * X ^ 8 + C (59768958 / 1073741824) * X ^ 10
+
+noncomputable def fWR103Poly : Polynomial ℝ :=
+  -(C (5 / 8) * gWR3Poly + C (1 / 16384) * bWR103Poly)
+
+/-- Exact degrees `(deg f, deg g) = (10, 3)` (hence `(deg F, deg g) = (11, 3)`) for `gen_lienard_wr_10_3`. -/
+theorem gen_lienard_wr_10_3_exact_degrees :
+    gWR3Poly.natDegree = 3 ∧ fWR103Poly.natDegree = 10 := by
+  have hg_deg : gWR3Poly.natDegree = 3 := gWR3Poly_natDegree
+  have hb_le : bWR103Poly.natDegree ≤ 10 := by
+    unfold bWR103Poly
+    compute_degree!
+  have hf_le : fWR103Poly.natDegree ≤ 10 := by
+    have h := (gen_lienard_normal_form_equiv gWR3Poly bWR103Poly (5 / 8) (1 / 16384)).2
+    change fWR103Poly.natDegree ≤ max gWR3Poly.natDegree bWR103Poly.natDegree at h
+    omega
+  have hg_c10 : gWR3Poly.coeff 10 = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
+  have hf_c10 : fWR103Poly.coeff 10 ≠ 0 := by
+    unfold fWR103Poly bWR103Poly
+    simp only [coeff_neg, coeff_add, coeff_C_mul, hg_c10, coeff_C, coeff_X_pow]
+    norm_num
+  exact ⟨hg_deg, natDegree_eq_of_coeff_top hf_le hf_c10⟩
+
+/-- Exact 3 equilibria of `gen_lienard_wr_10_3`: `(-1, 0), (0, 0), (1, 0)`. -/
+theorem gen_lienard_wr_10_3_equilibria (x y : ℝ) :
+    (y = 0 ∧ -gWR3Poly.eval x - fWR103Poly.eval x * y = 0) ↔
+      (y = 0 ∧ (x = -1 ∨ x = 0 ∨ x = 1)) := by
+  constructor
+  · rintro ⟨rfl, hQ⟩
+    refine ⟨rfl, ?_⟩
+    simp only [mul_zero, sub_zero, neg_eq_zero, gWR3Poly, eval_mul, eval_add, eval_sub,
+      eval_X, eval_C] at hQ
+    rcases mul_eq_zero.mp hQ with h12 | h3
+    · rcases mul_eq_zero.mp h12 with h1 | h2
+      · right; left; exact h1
+      · right; right; linarith
+    · left; linarith
+  · rintro ⟨rfl, hx⟩
+    refine ⟨rfl, ?_⟩
+    simp only [mul_zero, sub_zero, neg_eq_zero, gWR3Poly, eval_mul, eval_add, eval_sub,
+      eval_X, eval_C]
+    rcases hx with rfl | rfl | rfl <;> norm_num
+
+noncomputable def bWR123Poly : Polynomial ℝ :=
+  C (-215883740 / 68719476736) + C (-12304762813 / 68719476736) * X ^ 2 +
+  C (-21783429901 / 68719476736) * X ^ 4 + C (59218085639 / 68719476736) * X ^ 6 +
+  C (-24095206876 / 68719476736) * X ^ 8 + C (-2494945816 / 68719476736) * X ^ 10 +
+  C (1676142967 / 68719476736) * X ^ 12
+
+noncomputable def fWR123Poly : Polynomial ℝ :=
+  -(C (3 / 2) * gWR3Poly + C (1 / 65536) * bWR123Poly)
+
+/-- Exact degrees `(deg f, deg g) = (12, 3)` (hence `(deg F, deg g) = (13, 3)`) for `gen_lienard_wr_12_3`. -/
+theorem gen_lienard_wr_12_3_exact_degrees :
+    gWR3Poly.natDegree = 3 ∧ fWR123Poly.natDegree = 12 := by
+  have hg_deg : gWR3Poly.natDegree = 3 := gWR3Poly_natDegree
+  have hb_le : bWR123Poly.natDegree ≤ 12 := by
+    unfold bWR123Poly
+    compute_degree!
+  have hf_le : fWR123Poly.natDegree ≤ 12 := by
+    have h := (gen_lienard_normal_form_equiv gWR3Poly bWR123Poly (3 / 2) (1 / 65536)).2
+    change fWR123Poly.natDegree ≤ max gWR3Poly.natDegree bWR123Poly.natDegree at h
+    omega
+  have hg_c12 : gWR3Poly.coeff 12 = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
+  have hf_c12 : fWR123Poly.coeff 12 ≠ 0 := by
+    unfold fWR123Poly bWR123Poly
+    simp only [coeff_neg, coeff_add, coeff_C_mul, hg_c12, coeff_C, coeff_X_pow]
+    norm_num
+  exact ⟨hg_deg, natDegree_eq_of_coeff_top hf_le hf_c12⟩
+
+/-- Exact 3 equilibria of `gen_lienard_wr_12_3`: `(-1, 0), (0, 0), (1, 0)`. -/
+theorem gen_lienard_wr_12_3_equilibria (x y : ℝ) :
+    (y = 0 ∧ -gWR3Poly.eval x - fWR123Poly.eval x * y = 0) ↔
+      (y = 0 ∧ (x = -1 ∨ x = 0 ∨ x = 1)) := by
+  constructor
+  · rintro ⟨rfl, hQ⟩
+    refine ⟨rfl, ?_⟩
+    simp only [mul_zero, sub_zero, neg_eq_zero, gWR3Poly, eval_mul, eval_add, eval_sub,
+      eval_X, eval_C] at hQ
+    rcases mul_eq_zero.mp hQ with h12 | h3
+    · rcases mul_eq_zero.mp h12 with h1 | h2
+      · right; left; exact h1
+      · right; right; linarith
+    · left; linarith
+  · rintro ⟨rfl, hx⟩
+    refine ⟨rfl, ?_⟩
+    simp only [mul_zero, sub_zero, neg_eq_zero, gWR3Poly, eval_mul, eval_add, eval_sub,
+      eval_X, eval_C]
+    rcases hx with rfl | rfl | rfl <;> norm_num
+
 end Hilbert16

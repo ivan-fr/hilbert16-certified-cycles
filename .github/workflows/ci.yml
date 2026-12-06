@@ -58,15 +58,15 @@ jobs:
               sys.exit(1)
           print(f"Hygiene check passed across {len(files)} files (0 forbidden constructs).")
           '
-      - name: Strict axiom audit (27 master theorems)
+      - name: Strict axiom audit (35 master theorems)
         working-directory: lean
         run: |
           OUT=$(lake env lean CheckAxioms.lean 2>&1)
           echo "$OUT"
           COUNT=$(echo "$OUT" | grep -c "depends on axioms:")
           echo "Audited theorems: $COUNT"
-          if [ "$COUNT" -lt 27 ]; then
-            echo "ERROR: expected at least 27 audited theorems, got $COUNT"
+          if [ "$COUNT" -lt 35 ]; then
+            echo "ERROR: expected at least 35 audited theorems, got $COUNT"
             exit 1
           fi
           if echo "$OUT" | grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"; then
@@ -88,6 +88,9 @@ jobs:
           - gen_lienard_h7_5
           - gen_lienard_h7_3
           - gen_lienard_h6_3
+          - gen_lienard_wr_8_3
+          - gen_lienard_wr_10_3
+          - gen_lienard_wr_12_3
           - cubic_h3_type1_11
           - cubic_h3_type2_11
           - cubic_h3_m2_c4_10

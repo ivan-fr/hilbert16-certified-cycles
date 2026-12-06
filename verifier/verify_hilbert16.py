@@ -1186,8 +1186,9 @@ def main():
 
     tasks = []
     for s in systems:
+        eff_dps = max(args.dps, int(s.get("min_dps", args.dps)))
         for c in s["cycles"]:
-            tasks.append((s, c, args.dps))
+            tasks.append((s, c, eff_dps))
 
     # Schedule longest-period cycles first so parallel workers stay balanced
     if args.workers > 1:
