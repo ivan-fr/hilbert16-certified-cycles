@@ -1,13 +1,13 @@
-# Explicit Finite-Amplitude Certified Limit Cycles for Hilbert's 16th and Smale's 13th Problems (v2.0)
+# Explicit Finite-Amplitude Certified Limit Cycles for Hilbert's 16th and Smale's 13th Problems (v2.1)
 
 [![CI](https://github.com/ivan-fr/hilbert16-certified-cycles/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-certified-cycles/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-This repository provides **12 explicit, exact-rational planar polynomial vector fields** exhibiting **109 rigorously certified, hyperbolic, minimal-period, strictly pairwise disjoint finite-amplitude limit cycles** across four classical families of Hilbert's 16th Problem and Smale's 13th Problem — including **three new generalized Lienard lower-bound records** for cubic restoring force ($\deg g = 3$) improving upon Yang-Han-Romanovski (2010), Christopher-Lynch (1999), and Han-Romanovski (2013) in **both** degree conventions:
+This repository provides **12 explicit, exact-rational planar polynomial vector fields** exhibiting **109 rigorously certified, hyperbolic, minimal-period, strictly pairwise disjoint finite-amplitude limit cycles** across four classical families of Hilbert's 16th Problem and Smale's 13th Problem — including a **new lower bound at `deg(f, g) = (10, 3)`** and **explicit finite-amplitude realizations** of the standing cubic-restoring ($\deg g = 3$) generalized Lienard bounds:
 
-- **`deg(f, g) = (8, 3)` / `H(9, 3) >= 10`** (`10/10`, `L=4, R=4, O=2`, beating `9` by **`+1`**)
-- **`deg(f, g) = (10, 3)` / `H(11, 3) >= 13`** (`13/13`, `L=5, R=5, O=3`, beating `10` by **`+3`**)
-- **`deg(f, g) = (12, 3)` / `H(13, 3) >= 15`** (`15/15`, `L=6, R=6, O=3`, beating `11/12` by **`+4 / +3`**)
+- **`deg(f, g) = (10, 3)` / `H(11, 3) >= 13`** (`13/13`, `L=5, R=5, O=3`): **new lower bound (+1)** improving upon Xiong (2024, *JDE* 380: $n + \lfloor n/4\rfloor = 12$) and Wei-Zhang-Zhang (2021, *JDE* 300: `12`), and +3 over Han-Yang-Li (2023, *JDE* 347: `10`) and Yang-Han-Romanovski (2010: `10`).
+- **`deg(f, g) = (8, 3)` / `H(9, 3) >= 10`** (`10/10`, `L=4, R=4, O=2`): explicit finite-amplitude realization matching Xiong (2024: `10`) and improving upon Wei-Zhang-Zhang (2021: `9`), Han-Yang-Li (2023: `9`), and Yang-Han-Romanovski (2010: `9`) by `+1`.
+- **`deg(f, g) = (12, 3)` / `H(13, 3) >= 15`** (`15/15`, `L=6, R=6, O=3`): explicit finite-amplitude realization matching Xiong (2024: `15`) and improving upon Wei-Zhang-Zhang (2021: `14`) and Han-Yang-Li (2023: `14`) by `+1`.
 
 All results are backed by two independent, continuously integrated verification tracks:
 
@@ -30,9 +30,9 @@ All results are backed by two independent, continuously integrated verification 
 
 | System ID | Family | Exact Degrees | Certified Cycles | Stability / Annulus Distribution | Max Krawczyk `q` (`mpmath.iv`) | Max Box Radius `r` (`mpmath.iv`) |
 |---|---|---|---:|---|---:|---:|
-| **`gen_lienard_wr_8_3`** | **Gen. Lienard (NEW RECORD)** | `deg(f,g)=(8,3)` / `H(9,3)` | **10 / 10** | `L=4, R=4, O=2` (`+1` over YHR 2010) | `2.73e-03` | `1.22e-13` |
-| **`gen_lienard_wr_10_3`** | **Gen. Lienard (NEW RECORD)** | `deg(f,g)=(10,3)` / `H(11,3)` | **13 / 13** | `L=5, R=5, O=3` (`+3` over YHR 2010) | `1.04e-02` | `4.05e-14` |
-| **`gen_lienard_wr_12_3`** | **Gen. Lienard (NEW RECORD)** | `deg(f,g)=(12,3)` / `H(13,3)` | **15 / 15** | `L=6, R=6, O=3` (`+4/+3` over YHR 2010) | `7.33e-01` | `8.57e-14` |
+| **`gen_lienard_wr_10_3`** | **Gen. Lienard (NEW BOUND)** | `deg(f,g)=(10,3)` / `H(11,3)` | **13 / 13** | `L=5, R=5, O=3` (`+1` over Xiong 2024 & WZZ 2021) | `1.04e-02` | `4.05e-14` |
+| `gen_lienard_wr_8_3` | Gen. Lienard (Explicit) | `deg(f,g)=(8,3)` / `H(9,3)` | **10 / 10** | `L=4, R=4, O=2` (ties Xiong 2024; `+1` over WZZ/HYL) | `2.73e-03` | `1.22e-13` |
+| `gen_lienard_wr_12_3` | Gen. Lienard (Explicit) | `deg(f,g)=(12,3)` / `H(13,3)` | **15 / 15** | `L=6, R=6, O=3` (ties Xiong 2024; `+1` over WZZ/HYL) | `7.33e-01` | `8.57e-14` |
 | `kukles_cubic_7` | Canonical Planar Cubic Kukles | $\deg Q = 3$ | **7 / 7** | Strictly alt. `U-S-U-S-U-S-U` around unique eq. `(0, 0)` | `4.76e-02` | `1.69e-14` |
 | `lienard_deg6_4` | Classical Lienard (Smale 13th) | $\deg F = 6$ (`L(6)`) | **4 / 4** | Strictly alt. `S-U-S-U` around unique eq. `(0, 0)` | `3.40e-05` | `1.22e-14` |
 | `lienard_deg7_5` | Classical Lienard (Smale 13th) | $\deg F = 7$ (`L(7)`) | **5 / 5** | Strictly alt. `S-U-S-U-S` around unique eq. `(0, 0)` | `9.05e-04` | `1.30e-14` |
