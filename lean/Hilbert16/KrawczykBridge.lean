@@ -166,6 +166,38 @@ lemma lipschitz_on_box {d : ℕ} {u0 : Fin d → ℝ} {δ : ℝ}
   rw [hwk, hw0, hfilt] at hres
   exact hres
 
+/-! ### 2. Nonsingularity and `d`-Dimensional Krawczyk–Banach Theorem -/
+
+/-- A square real matrix with trivial kernel has nonzero determinant. -/
+lemma det_ne_zero_of_mulVec_injective {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (J : Matrix ι ι ℝ) (hker : ∀ z : ι → ℝ, J.mulVec z = 0 → z = 0) :
+    J.det ≠ 0 := by
+  have hinj : Function.Injective (Matrix.toLin' J) := by
+    intro x y hxy
+    have hsub : J.mulVec (x - y) = 0 := by
+      rw [Matrix.mulVec_sub]
+      exact sub_eq_zero.mpr hxy
+    exact sub_eq_zero.mp (hker (x - y) hsub)
+  have hbij : Function.Bijective (Matrix.toLin' J) :=
+    ⟨hinj, LinearMap.injective_iff_surjective.mp hinj⟩
+  let e : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ) := LinearEquiv.ofBijective (Matrix.toLin' J) hbij
+  let K : Matrix ι ι ℝ := LinearMap.toMatrix' (e.symm : (ι → ℝ) →ₗ[ℝ] (ι → ℝ))
+  have hKJ : K * J = 1 := by
+    apply Matrix.toLin'.injective
+    apply LinearMap.ext
+    intro v
+    change (K * J).mulVec v = (1 : Matrix ι ι ℝ).mulVec v
+    rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec]
+    have hK : K.mulVec (J.mulVec v) = e.symm (e v) := by
+      change Matrix.toLin' K (Matrix.toLin' J v) = e.symm (e v)
+      simp [K, e]
+    rw [hK, e.symm_apply_apply]
+  have hdet : K.det * J.det = 1 := by
+    rw [← Matrix.det_mul, hKJ, Matrix.det_one]
+  intro hJ
+  rw [hJ, mul_zero] at hdet
+  norm_num at hdet
+
 /-- If `‖I - R * J‖_∞ ≤ q < 1`, then both `R` and `J` are nonsingular (`det ≠ 0`). -/
 lemma det_ne_zero_of_infNorm_sub_le {d : ℕ} (R J : Matrix (Fin d) (Fin d) ℝ)
     {q : ℝ} (hq : q < 1)

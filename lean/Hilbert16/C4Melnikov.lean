@@ -32,7 +32,7 @@ lemma rotC4_pow4 (p : ℝ × ℝ) : rotC4 (rotC4 (rotC4 (rotC4 p))) = p := by
 
 /-- The `C_4`-invariant quartic 5-center Hamiltonian
 `H(x, y) = (1/2)(x^2 + y^2) - (1/4)(x^4 + y^4) + (b/2) x^2 y^2`. -/
-def c4Hamiltonian (b x y : ℝ) : ℝ :=
+noncomputable def c4Hamiltonian (b x y : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x ^ 2 + y ^ 2) - (1 / 4 : ℝ) * (x ^ 4 + y ^ 4) + (b / 2) * x ^ 2 * y ^ 2
 
 /-- Unperturbed Hamiltonian vector field `P0 = -∂H/∂y`, `Q0 = ∂H/∂x`. -/
@@ -91,7 +91,7 @@ theorem c4_anti_cubic_basis_anti_invariant (a01 a10 a03 a30 a12 : ℝ) :
 
 /-- Exact `C_4`-odd divergence identity for the 5-parameter cubic anti-invariant basis:
 `div(P1, Q1)(-y, x) = -div(P1, Q1)(x, y)`. -/
-theorem c4_anti_cubic_basis_div_odd (a01 a10 a03 a30 a12 x y : ℝ) :
+theorem c4_anti_cubic_basis_div_odd (_a01 a10 _a03 a30 a12 x y : ℝ) :
     let divF := fun u v : ℝ =>
       (a10 + 3 * a30 * u ^ 2 + a12 * v ^ 2) + (-a10 - a12 * u ^ 2 - 3 * a30 * v ^ 2)
     divF (-y) x = -divF x y := by

@@ -95,7 +95,11 @@ theorem gen_lienard_reversible_first_integral
         (1 / α ^ 2) * ((0 - α * (-g (x t) * (1 - α * y t))) / (1 - α * y t))) t :=
     (h1.sub h2).sub h3
   convert hcomb using 1
-  field_simp [hα, hdom]
+  have hfrac : (0 - α * (-g (x t) * (1 - α * y t))) / (1 - α * y t) = α * g (x t) := by
+    have hnum : 0 - α * (-g (x t) * (1 - α * y t)) = (α * g (x t)) * (1 - α * y t) := by ring
+    rw [hnum, mul_div_cancel_right₀ _ hdom]
+  rw [hfrac]
+  field_simp [hα]
   ring
 
 /-- Time-reversibility of the unperturbed classical Lienard system

@@ -1,4 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic
 
 /-!
@@ -82,7 +84,7 @@ def kuklesL1LeftNum (a a3 a6 b2 b3 : ℝ) : ℝ :=
 lemma kukles_L1_elim_b3 (a a3 a6 b2 b3 : ℝ) :
     (a + 1) ^ 2 * kuklesL1RightNum a a3 a6 b2 b3 -
       (a - 1) ^ 2 * kuklesL1LeftNum a a3 a6 b2 b3 =
-    -2 * b2 * (a ^ 3 * a6 + a ^ 2 * a3 - a * a6 + 2 * a - a3) := by
+    2 * b2 * (a ^ 3 * a6 + a ^ 2 * a3 - a * a6 + 2 * a - a3) := by
   unfold kuklesL1LeftNum kuklesL1RightNum
   ring
 
@@ -304,19 +306,16 @@ theorem kukles_darboux_integrating_factor (a b2 x y : ℝ)
     have h1 : HasDerivAt (fun _ : ℝ => y ^ 2) 0 x := hasDerivAt_const x _
     have h2 : HasDerivAt (fun t : ℝ => (1 - a ^ 2) * b2 * (t - a) * y)
         ((1 - a ^ 2) * b2 * 1 * y) x := by
-      have hsub : HasDerivAt (fun t : ℝ => t - a) (1 - 0) x :=
-        (hasDerivAt_id' x).sub (hasDerivAt_const x a)
-      have hm := (hsub.const_mul ((1 - a ^ 2) * b2)).mul_const y
-      convert hm using 1; ring
+      have hsub : HasDerivAt (fun t : ℝ => t - a) 1 x := (hasDerivAt_id' x).sub_const a
+      exact (hsub.const_mul ((1 - a ^ 2) * b2)).mul_const y
     have h3 : HasDerivAt (fun t : ℝ => (1 - a ^ 2) * (t - a) ^ 2)
         ((1 - a ^ 2) * (2 * (x - a) ^ (2 - 1) * 1)) x := by
-      have hsub : HasDerivAt (fun t : ℝ => t - a) 1 x := by
-        simpa using (hasDerivAt_id' x).sub (hasDerivAt_const x a)
+      have hsub : HasDerivAt (fun t : ℝ => t - a) 1 x := (hasDerivAt_id' x).sub_const a
       have hsq : HasDerivAt (fun t : ℝ => (t - a) ^ 2) (2 * (x - a) ^ (2 - 1) * 1) x :=
         hsub.pow 2
       exact hsq.const_mul (1 - a ^ 2)
     convert (h1.add h2).sub h3 using 1
-    dsimp only [Mx]; ring
+    ring
   have hMy : HasDerivAt (fun s => kuklesDarbouxM a b2 x s) My y := by
     have h1 : HasDerivAt (fun s : ℝ => s ^ 2) (2 * y ^ (2 - 1)) y := hasDerivAt_pow 2 y
     have h2 : HasDerivAt (fun s : ℝ => (1 - a ^ 2) * b2 * (x - a) * s)
@@ -324,7 +323,7 @@ theorem kukles_darboux_integrating_factor (a b2 x y : ℝ)
       (hasDerivAt_id' y).const_mul ((1 - a ^ 2) * b2 * (x - a))
     have h3 : HasDerivAt (fun _ : ℝ => (1 - a ^ 2) * (x - a) ^ 2) 0 y := hasDerivAt_const y _
     convert (h1.add h2).sub h3 using 1
-    dsimp only [My]; ring
+    ring
   have hPx : HasDerivAt (fun t => kuklesP t y) 0 x := hasDerivAt_const x y
   have hQy : HasDerivAt (fun s => kuklesQ a a3 a6 b2 0 x s) Qy y := by
     have h1 : HasDerivAt (fun _ : ℝ => -(x + 1) * (x - a) * (x - 1)) 0 y := hasDerivAt_const y _
@@ -335,14 +334,22 @@ theorem kukles_darboux_integrating_factor (a b2 x y : ℝ)
     have h4 : HasDerivAt (fun s : ℝ => (0 : ℝ) * s ^ 3) 0 y := by
       simpa using (hasDerivAt_const y (0 : ℝ))
     convert ((h1.add h2).add h3).add h4 using 1
-    dsimp only [Qy, kuklesDiv]; ring
+    unfold kuklesDiv; ring
   have hd1 := hPx.div hMx hM
   have hd2 := hQy.div hMy hM
   refine ⟨(0 * M - P * Mx) / M ^ 2, (Qy * M - Q * My) / M ^ 2, hd1, hd2, ?_⟩
   have hcof := kukles_darboux_cofactor_eq_div a b2 x y ha2
   dsimp only [M, Mx, My, P, Q, Qy] at hcof ⊢
-  have hM2 : kuklesDarbouxM a b2 x y ^ 2 ≠ 0 := pow_ne_zero 2 hM
-  field_simp [hM2]
-  linarith
+  have hcomb :
+      (0 * kuklesDarbouxM a b2 x y - kuklesP x y * ((1 - a ^ 2) * b2 * y - 2 * (1 - a ^ 2) * (x - a))) /
+        kuklesDarbouxM a b2 x y ^ 2 +
+      (kuklesDiv a3 a6 b2 0 x y * kuklesDarbouxM a b2 x y -
+        kuklesQ a a3 a6 b2 0 x y * (2 * y + (1 - a ^ 2) * b2 * (x - a))) /
+        kuklesDarbouxM a b2 x y ^ 2 =
+      (kuklesDiv a3 a6 b2 0 x y * kuklesDarbouxM a b2 x y -
+        (kuklesP x y * ((1 - a ^ 2) * b2 * y - 2 * (1 - a ^ 2) * (x - a)) +
+          kuklesQ a a3 a6 b2 0 x y * (2 * y + (1 - a ^ 2) * b2 * (x - a)))) /
+        kuklesDarbouxM a b2 x y ^ 2 := by ring
+  rw [hcomb, hcof, sub_self, zero_div]
 
 end Hilbert16
