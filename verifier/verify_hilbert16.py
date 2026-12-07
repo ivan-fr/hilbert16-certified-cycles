@@ -1114,8 +1114,8 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
             for j in range(dim):
                 s = s + Ri[j] * F0_iv[j]
             m = iv_mag(s)
-            if bool(m > y_norm):
-                y_norm = m
+            if bool(m.b > y_norm.b):
+                y_norm = m.b
 
         y_hi = float(y_norm.b)
         r_float = max(y_hi * 4.0, r_floor)
@@ -1175,8 +1175,8 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
                 e_last = e_last + Ri[2 * k] * f_scaled[k][0] + Ri[2 * k + 1] * f_scaled[k][1]
             z_last = (iv.mpf(1) - e_last) if (i == dim - 1) else (-e_last)
             row_sum = row_sum + iv_mag(z_last)
-            if bool(row_sum > q_norm):
-                q_norm = row_sum
+            if bool(row_sum.b > q_norm.b):
+                q_norm = row_sum.b
 
         lhs = y_norm + q_norm * r_iv
         dm = mu_iv - iv.mpf(1)
